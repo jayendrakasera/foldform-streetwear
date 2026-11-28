@@ -3,7 +3,7 @@ import { Html, useGLTF } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 
-const MODEL_URL = "/models/man-in-hoodie.glb";
+const MODEL_URL = "/models/navy-jacket-portrait.glb";
 const TARGET_MODEL_HEIGHT = 2.65;
 
 function ModelLoading() {
@@ -28,7 +28,7 @@ class ModelErrorBoundary extends Component<{ children: ReactNode }, { hasError: 
       return (
         <Html center>
           <div style={{ maxWidth: "230px", padding: "14px 16px", background: "rgba(243,241,235,.94)", color: "#514d45", fontFamily: "DM Sans, sans-serif", fontSize: "11px", lineHeight: 1.6, textAlign: "center" }}>
-            Add <strong>man-in-hoodie.glb</strong> to <strong>apps/web/public/models</strong> to display the 3D outfit.
+            Add <strong>navy-jacket-portrait.glb</strong> to <strong>apps/web/public/models</strong> to display the 3D outfit.
           </div>
         </Html>
       );
