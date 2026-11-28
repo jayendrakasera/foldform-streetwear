@@ -1,0 +1,35 @@
+name: Build checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  storefront:
+    name: Storefront typecheck and build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install storefront dependencies
+        working-directory: apps/web
+        run: npm install
+      - name: Build storefront
+        working-directory: apps/web
+        run: npm run build
+  api:
+    name: Spring Boot test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: Test API
+        run: mvn -B -f apps/api/pom.xml test
