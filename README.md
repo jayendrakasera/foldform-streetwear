@@ -1,35 +1,40 @@
 # FOLD/FORM — Streetwear Commerce
 
-An original, minimal streetwear e-commerce experience with an editorial storefront and a scroll-driven 3D scanned male fashion model.
+An original, minimal streetwear e-commerce experience with an editorial storefront and a scroll-driven 3D male fashion model.
 
 ## Product direction
 
 FOLD/FORM is a fictional fashion label created for this portfolio project. The experience takes inspiration from modern fashion retail and editorial lookbooks without copying a brand identity, website assets or source code.
 
 - Minimal visual direction: warm paper tones, ink typography, generous whitespace and editorial photography.
-- Signature 3D moment: a realistic scanned male pedestrian in layered casual clothing; scroll rotates the model through a full turn. The scan is not rigged and has no animation clips.
+- Signature 3D moment: a downloadable male character in a navy jacket. Scroll rotates the model through a full turn.
 - Commerce roadmap: catalogue, product variants, cart, customer account, orders and admin operations.
 - Backend: Java + Spring Boot + PostgreSQL.
 
 ## 3D model asset setup
 
-The current candidate asset is **00018_Stephan003 — Adult Caucasian man walking through public space in transitional seasonal clothing**, sold by HumanAlloy on Cubebrush:
+Current model selected: **Navy Jacket Portrait** by **restore50** on Sketchfab.
 
-https://cubebrush.co/humanalloy/products/0w8dbg/00018_stephan003-adult-caucasian-man-walking-through-public-space-in-transitional-seasonal-clothing
+Model page and download button:
+https://sketchfab.com/3d-models/navy-jacket-portrait-059c30509a5b4df9a77578a3c7fb3e56
 
-The product page lists a GLB archive (`00018_Stephan003_GLB.zip`, approximately 5.4 MB), about 40k triangles and a 2K colour texture. It is not rigged and is not animated.
+The listing indicates:
+- Downloadable 3D model
+- CC Attribution (CC BY 4.0)
+- 301.4k triangles and 150.7k vertices
+- AI-generated model
 
-After obtaining a licence and confirming public WebGL display rights with the seller, extract the GLB and place the model at:
+The asset is relatively dense. After downloading, inspect its package and test it locally. If performance is poor, optimize a copy for web (reduce geometry and compress textures) while retaining the original download unchanged.
 
-`apps/web/public/models/man-in-hoodie.glb`
+### Attribution
 
-The frontend path is retained as `/models/man-in-hoodie.glb` so the local model can be previewed without changing application code.
+"Navy Jacket Portrait" by restore50, via Sketchfab: https://sketchfab.com/3d-models/navy-jacket-portrait-059c30509a5b4df9a77578a3c7fb3e56
 
-### Important licence / distribution note
+Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0): https://creativecommons.org/licenses/by/4.0/
 
-Cubebrush Basic and Commercial licences prohibit redistributing the original model or exposing it in a way that allows visitors to extract the original asset. A GLB loaded by a public browser-based 3D scene is normally retrievable by visitors. Do not deploy the model to a public website until HumanAlloy confirms in writing that this intended WebGL/portfolio use is permitted and what protection is required.
+Changes for FOLD/FORM: integrated into a Three.js / React Three Fiber scene, automatically fitted to the scene bounds, and rotated with page scroll.
 
-The model binary is intentionally excluded from Git via `.gitignore`; do not commit it to this public repository. The page indicates no attribution is required under the Cubebrush licence, but FOLD/FORM may credit HumanAlloy as a courtesy if the asset is approved for use.
+See `apps/web/public/models/README.md` for download and local setup instructions. The GLB/GLTF binary is kept local and excluded from Git until its actual package structure and size are checked.
 
 ## Monorepo
 
@@ -37,7 +42,7 @@ The model binary is intentionally excluded from Git via `.gitignore`; do not com
 apps/
   web/       React storefront (Vite + TypeScript)
     public/
-      models/  Local-only licensed GLB asset (not committed)
+      models/  Local 3D model assets and attribution notes
   api/       Spring Boot REST API
 infra/
   docker-compose.yml
@@ -89,19 +94,15 @@ The defaults are suitable for local development. For custom settings, copy `.env
 ## Current implementation status
 
 - Responsive editorial storefront shell.
-- Scroll-driven 360° rotation for a local GLB fashion scan.
+- GLB/GLTF 3D model loader with automatic fitting and scroll-driven 360° rotation.
 - Curated product grid, category filters and an in-browser demo bag.
 - Spring Boot product read API backed by PostgreSQL.
 - Flyway schema migration and starter product data.
 - CI build checks.
 
-The licensed model binary is not committed. Public deployment of the model is blocked pending written seller confirmation for WebGL display and appropriate anti-extraction requirements.
-
-Not yet implemented: product size/colour variants, persisted carts, authentication, customer accounts, checkout, payment gateway, order management and admin dashboard. These remain in the delivery roadmap.
-
 ## Roadmap
 
-1. Secure explicit rights for browser-based 3D presentation and tune the scanned model's framing.
+1. Inspect and optimize the selected 3D character for browser performance.
 2. Product catalogue, product details, sizes, colours and inventory.
 3. JWT authentication, customer accounts and persisted carts.
 4. Order creation, checkout and verified payment gateway integration.
