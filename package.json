@@ -1,0 +1,1 @@
+{"name":"foldform-streetwear","private":true,"version":"0.1.0","workspaces":["apps/web"],"scripts":{"dev":"npm run dev --workspace @foldform/web","build":"npm run build --workspace @foldform/web","preview":"npm run preview --workspace @foldform/web"}}

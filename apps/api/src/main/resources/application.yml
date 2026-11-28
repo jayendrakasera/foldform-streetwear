@@ -1,0 +1,26 @@
+server:
+  port: ${PORT:8080}
+spring:
+  application:
+    name: foldform-api
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/foldform}
+    username: ${SPRING_DATASOURCE_USERNAME:foldform}
+    password: ${SPRING_DATASOURCE_PASSWORD:change-me}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        format_sql: true
+  flyway:
+    enabled: true
+app:
+  cors:
+    allowed-origin: ${APP_CORS_ALLOWED_ORIGIN:http://localhost:5173}
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
