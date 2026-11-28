@@ -1,21 +1,92 @@
-import {useRef,type MutableRefObject} from "react";
-import {useFrame} from "@react-three/fiber";
+import { Component, Suspense, useEffect, useRef, type MutableRefObject, type ReactNode } from "react";
+import { Html, useAnimations, useGLTF } from "@react-three/drei";
+import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
-export default function Mannequin({progress}:{progress:MutableRefObject<number>}){
- const root=useRef<THREE.Group>(null);
- useFrame((state,delta)=>{if(!root.current)return;const r=progress.current*Math.PI*2+Math.sin(state.clock.elapsedTime*.35)*.025;root.current.rotation.y=THREE.MathUtils.damp(root.current.rotation.y,r,5,delta);root.current.position.y=THREE.MathUtils.damp(root.current.position.y,.05+Math.sin(state.clock.elapsedTime*.8)*.035,4,delta);});
- const fabric="#d8d1c6",trouser="#aaa398",skin="#c9c0b4";
- return <group ref={root} position={[0,.05,0]} scale={1.08}>
- <mesh position={[0,1.84,0]} castShadow><sphereGeometry args={[.22,32,32]}/><meshStandardMaterial color={skin} roughness={.85}/></mesh>
- <mesh position={[0,1.54,0]}><cylinderGeometry args={[.08,.09,.22,24]}/><meshStandardMaterial color={skin}/></mesh>
- <mesh position={[0,1.08,0]} castShadow receiveShadow><capsuleGeometry args={[.39,.78,8,24]}/><meshStandardMaterial color={fabric} roughness={.96}/></mesh>
- <mesh position={[0,.58,0]}><boxGeometry args={[.77,.13,.47]}/><meshStandardMaterial color="#c8c0b5" roughness={1}/></mesh>
- <mesh position={[0,1.49,-.12]} rotation={[.1,0,0]}><torusGeometry args={[.23,.1,14,32,Math.PI]}/><meshStandardMaterial color="#c8c0b5" roughness={1}/></mesh>
- <mesh position={[-.54,1.13,0]} rotation={[0,0,-.28]} castShadow><capsuleGeometry args={[.15,.82,8,16]}/><meshStandardMaterial color={fabric} roughness={1}/></mesh>
- <mesh position={[.54,1.13,0]} rotation={[0,0,.28]} castShadow><capsuleGeometry args={[.15,.82,8,16]}/><meshStandardMaterial color={fabric} roughness={1}/></mesh>
- <mesh position={[-.2,.05,0]} castShadow><capsuleGeometry args={[.17,.98,8,16]}/><meshStandardMaterial color={trouser} roughness={1}/></mesh>
- <mesh position={[.2,.05,0]} castShadow><capsuleGeometry args={[.17,.98,8,16]}/><meshStandardMaterial color={trouser} roughness={1}/></mesh>
- <mesh position={[-.2,-.48,.07]} castShadow><boxGeometry args={[.3,.12,.5]}/><meshStandardMaterial color="#9e978c"/></mesh>
- <mesh position={[.2,-.48,.07]} castShadow><boxGeometry args={[.3,.12,.5]}/><meshStandardMaterial color="#9e978c"/></mesh>
- </group>;
+
+const MODEL_URL = "/models/man-in-hoodie.glb";
+const MODEL_SCALE = 1.3;
+const MODEL_BASE_Y = -1.16;
+
+function ModelLoading() {
+  return (
+    <Html center>
+      <div style={{ color: "#77736a", fontFamily: "DM Sans, sans-serif", fontSize: "10px", letterSpacing: ".18em", whiteSpace: "nowrap" }}>
+        LOADING THE LOOK
+      </div>
+    </Html>
+  );
 }
+
+class ModelErrorBoundary extends Component<{ children: ReactNode }, { hasError: boolean }> {
+  state = { hasError: false };
+
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <Html center>
+          <div style={{ maxWidth: "230px", padding: "14px 16px", background: "rgba(243,241,235,.94)", color: "#514d45", fontFamily: "DM Sans, sans-serif", fontSize: "11px", lineHeight: 1.6, textAlign: "center" }}>
+            Add <strong>man-in-hoodie.glb</strong> to <strong>apps/web/public/models</strong> to display the 3D outfit.
+          </div>
+        </Html>
+      );
+    }
+    return this.props.children;
+  }
+}
+
+function OutfitModel() {
+  const modelRoot = useRef<THREE.Group>(null);
+  const gltf = useGLTF(MODEL_URL);
+  const { actions, names } = useAnimations(gltf.animations, modelRoot);
+
+  useEffect(() => {
+    const idleName = names.find((name) => /idle/i.test(name)) ?? names[0];
+    const idleAction = idleName ? actions[idleName] : undefined;
+    idleAction?.reset().fadeIn(0.45).play();
+
+    return () => {
+      idleAction?.fadeOut(0.2);
+    };
+  }, [actions, names]);
+
+  return (
+    <group ref={modelRoot}>
+      <primitive object={gltf.scene} />
+    </group>
+  );
+}
+
+export default function Mannequin({ progress }: { progress: MutableRefObject<number> }) {
+  const root = useRef<THREE.Group>(null);
+
+  useFrame((state, delta) => {
+    if (!root.current) return;
+
+    const scrollRotation = progress.current * Math.PI * 2;
+    const idleMotion = Math.sin(state.clock.elapsedTime * 0.45) * 0.018;
+
+    root.current.rotation.y = THREE.MathUtils.damp(root.current.rotation.y, scrollRotation + idleMotion, 4.5, delta);
+    root.current.position.y = THREE.MathUtils.damp(
+      root.current.position.y,
+      MODEL_BASE_Y + Math.sin(state.clock.elapsedTime * 0.8) * 0.018,
+      3.5,
+      delta
+    );
+  });
+
+  return (
+    <group ref={root} position={[0.08, MODEL_BASE_Y, 0]} scale={MODEL_SCALE}>
+      <ModelErrorBoundary>
+        <Suspense fallback={<ModelLoading />}>
+          <OutfitModel />
+        </Suspense>
+      </ModelErrorBoundary>
+    </group>
+  );
+}
+
+useGLTF.preload(MODEL_URL);
