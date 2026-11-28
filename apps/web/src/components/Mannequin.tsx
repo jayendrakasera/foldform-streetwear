@@ -1,11 +1,10 @@
-import { Component, Suspense, useEffect, useRef, type MutableRefObject, type ReactNode } from "react";
-import { Html, useAnimations, useGLTF } from "@react-three/drei";
+import { Component, Suspense, useEffect, useMemo, useRef, type MutableRefObject, type ReactNode } from "react";
+import { Html, useGLTF } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 
 const MODEL_URL = "/models/man-in-hoodie.glb";
-const MODEL_SCALE = 1.3;
-const MODEL_BASE_Y = -1.16;
+const TARGET_MODEL_HEIGHT = 2.65;
 
 function ModelLoading() {
   return (
@@ -39,25 +38,40 @@ class ModelErrorBoundary extends Component<{ children: ReactNode }, { hasError: 
 }
 
 function OutfitModel() {
-  const modelRoot = useRef<THREE.Group>(null);
   const gltf = useGLTF(MODEL_URL);
-  const { actions, names } = useAnimations(gltf.animations, modelRoot);
 
-  useEffect(() => {
-    const idleName = names.find((name) => /idle/i.test(name)) ?? names[0];
-    const idleAction = idleName ? actions[idleName] : undefined;
-    idleAction?.reset().fadeIn(0.45).play();
+  // Work on a clone: fit the scanned asset to the scene without mutating Drei's cached GLTF.
+  const fittedScene = useMemo(() => {
+    const scene = gltf.scene.clone(true);
+    scene.updateMatrixWorld(true);
 
-    return () => {
-      idleAction?.fadeOut(0.2);
-    };
-  }, [actions, names]);
+    const bounds = new THREE.Box3().setFromObject(scene);
+    const size = bounds.getSize(new THREE.Vector3());
+    const center = bounds.getCenter(new THREE.Vector3());
 
-  return (
-    <group ref={modelRoot}>
-      <primitive object={gltf.scene} />
-    </group>
-  );
+    if (!Number.isFinite(size.y) || size.y <= 0.001) {
+      return scene;
+    }
+
+    const scale = TARGET_MODEL_HEIGHT / size.y;
+    scene.scale.setScalar(scale);
+    scene.position.set(
+      -center.x * scale,
+      -bounds.min.y * scale,
+      -center.z * scale
+    );
+
+    scene.traverse((object) => {
+      if (object instanceof THREE.Mesh) {
+        object.castShadow = true;
+        object.receiveShadow = true;
+      }
+    });
+
+    return scene;
+  }, [gltf.scene]);
+
+  return <primitive object={fittedScene} />;
 }
 
 export default function Mannequin({ progress }: { progress: MutableRefObject<number> }) {
@@ -67,19 +81,18 @@ export default function Mannequin({ progress }: { progress: MutableRefObject<num
     if (!root.current) return;
 
     const scrollRotation = progress.current * Math.PI * 2;
-    const idleMotion = Math.sin(state.clock.elapsedTime * 0.45) * 0.018;
+    const subtleMotion = Math.sin(state.clock.elapsedTime * 0.45) * 0.012;
 
-    root.current.rotation.y = THREE.MathUtils.damp(root.current.rotation.y, scrollRotation + idleMotion, 4.5, delta);
-    root.current.position.y = THREE.MathUtils.damp(
-      root.current.position.y,
-      MODEL_BASE_Y + Math.sin(state.clock.elapsedTime * 0.8) * 0.018,
-      3.5,
+    root.current.rotation.y = THREE.MathUtils.damp(
+      root.current.rotation.y,
+      scrollRotation + subtleMotion,
+      4.5,
       delta
     );
   });
 
   return (
-    <group ref={root} position={[0.08, MODEL_BASE_Y, 0]} scale={MODEL_SCALE}>
+    <group ref={root} position={[0.08, 0.04, 0]}>
       <ModelErrorBoundary>
         <Suspense fallback={<ModelLoading />}>
           <OutfitModel />
