@@ -4,11 +4,11 @@ An original, minimal streetwear e-commerce experience with an editorial storefro
 
 ## Product direction
 
-FOLD/FORM is a fictional fashion label created for this portfolio project. The experience takes inspiration from modern fashion retail and editorial lookbooks without copying any brand identity, website assets, or source code.
+FOLD/FORM is a fictional fashion label created for this portfolio project. The experience takes inspiration from modern fashion retail and editorial lookbooks without copying a brand identity, website assets or source code.
 
-- Minimal visual direction: warm paper tones, ink typography, generous whitespace, editorial photography.
-- Core 3D moment: one outfit on a 3D mannequin, animated as the visitor scrolls.
-- Commerce flow: catalogue, product variants, cart, customer account, orders and admin operations.
+- Minimal visual direction: warm paper tones, ink typography, generous whitespace and editorial photography.
+- Signature 3D moment: one outfit on a stylised mannequin, animated as the visitor scrolls.
+- Commerce roadmap: catalogue, product variants, cart, customer account, orders and admin operations.
 - Backend: Java + Spring Boot + PostgreSQL.
 
 ## Monorepo
@@ -25,31 +25,15 @@ docs/
 
 ## Technology
 
-### Web
-- React 19.3 + TypeScript
-- Vite 8.4
-- Tailwind CSS 4
-- Three.js + React Three Fiber + Drei
-- GSAP + ScrollTrigger
-- Lenis smooth scrolling
-- Zustand for client-side cart and UI state
+**Web:** React 19.3, TypeScript, Vite 8.4, Tailwind CSS 4, Three.js, React Three Fiber, Drei, GSAP ScrollTrigger, Lenis and Zustand.
 
-### API
-- Java 21
-- Spring Boot 4.2
-- Spring Web, Validation, Security, Data JPA
-- PostgreSQL + Flyway
-- JWT access tokens
-- OpenAPI documentation
+**API:** Java 21, Spring Boot 4.2, Spring Web MVC, Spring Data JPA, Bean Validation, PostgreSQL, Flyway and Actuator.
 
 ## Local development
 
-Requirements:
-- Node.js 22.12+ (for Vite 8)
-- Java 21
-- Docker Desktop / Docker Engine
+Requirements: Node.js 22.12+ (Node 24 recommended), Java 21, Maven 3.6.3+ and Docker Desktop / Docker Engine.
 
-1. Start PostgreSQL:
+1. Start PostgreSQL from the repository root:
 
    ```bash
    docker compose -f infra/docker-compose.yml up -d
@@ -59,12 +43,12 @@ Requirements:
 
    ```bash
    cd apps/api
-   ./mvnw spring-boot:run
+   mvn spring-boot:run
    ```
 
-   On Windows PowerShell use `mvnw.cmd spring-boot:run`. The API runs at `http://localhost:8080`.
+   On Windows PowerShell, run the same command from `apps/api`. The API runs at `http://localhost:8080`.
 
-3. Start the storefront:
+3. Start the storefront in a second terminal:
 
    ```bash
    cd apps/web
@@ -74,20 +58,28 @@ Requirements:
 
    Open `http://localhost:5173`.
 
+The storefront uses a local sample catalogue if the API is offline. When the API is running, it reads the seeded catalogue from PostgreSQL.
+
 ## Environment
 
-Copy each `.env.example` to `.env` in the relevant app. Never commit real secrets.
+The defaults are suitable for local development. For custom settings, copy `.env.example` to `.env` at the repository root and change the local credentials. Never commit real secrets.
 
-## Delivery roadmap
+## Current implementation status
 
-1. Repository foundation and local development environment.
-2. Responsive editorial storefront and 3D mannequin scroll sequence.
-3. Product catalogue, variants, size selection and cart.
-4. API foundation, database migrations, authentication and roles.
-5. Inventory-aware cart and order placement.
-6. Admin product, stock and order management.
-7. Tests, accessibility, performance and deployment.
+- Responsive editorial storefront shell.
+- Scroll-linked 3D mannequin scene (procedural visual placeholder; not yet a scanned or rigged garment model).
+- Curated product grid, category filters and an in-browser demo bag.
+- Spring Boot product read API backed by PostgreSQL.
+- Flyway schema migration and starter product data.
+- CI build checks.
 
-## Project status
+Not yet implemented: product size/colour variants, persisted carts, authentication, customer accounts, checkout, payment gateway, order management and admin dashboard. These remain in the delivery roadmap.
 
-Foundation in progress. Commerce, payments and production operations are not yet implemented.
+## Roadmap
+
+1. Refine the visual storefront and replace the procedural mannequin with a properly licensed optimised GLB outfit.
+2. Product catalogue, product details, sizes, colours and inventory.
+3. JWT authentication, customer accounts and persisted carts.
+4. Order creation, checkout and verified payment gateway integration.
+5. Admin product, stock and order management.
+6. Accessibility, automated tests, performance and deployment.
