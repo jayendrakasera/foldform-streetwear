@@ -3,7 +3,7 @@ import { Html, useGLTF } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 
-const MODEL_URL = "/models/navy-jacket-portrait.glb";
+const MODEL_URL = "/models/navy-jacket-portrait.gltf";
 const TARGET_MODEL_HEIGHT = 2.65;
 
 function ModelLoading() {
