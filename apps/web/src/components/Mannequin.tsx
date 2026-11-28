@@ -1,4 +1,4 @@
-import { Component, Suspense, useEffect, useMemo, useRef, type MutableRefObject, type ReactNode } from "react";
+import { Component, Suspense, useMemo, useRef, type MutableRefObject, type ReactNode } from "react";
 import { Html, useGLTF } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
