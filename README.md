@@ -1,29 +1,35 @@
 # FOLD/FORM — Streetwear Commerce
 
-An original, minimal streetwear e-commerce experience with an editorial storefront and a scroll-driven 3D male fashion model.
+An original, minimal streetwear e-commerce experience with an editorial storefront and a scroll-driven 3D scanned male fashion model.
 
 ## Product direction
 
 FOLD/FORM is a fictional fashion label created for this portfolio project. The experience takes inspiration from modern fashion retail and editorial lookbooks without copying a brand identity, website assets or source code.
 
 - Minimal visual direction: warm paper tones, ink typography, generous whitespace and editorial photography.
-- Signature 3D moment: a rigged male character wearing a grey hoodie, charcoal joggers and white trainers; scroll rotates the model through a full turn while its idle animation plays.
+- Signature 3D moment: a realistic scanned male pedestrian in layered casual clothing; scroll rotates the model through a full turn. The scan is not rigged and has no animation clips.
 - Commerce roadmap: catalogue, product variants, cart, customer account, orders and admin operations.
 - Backend: Java + Spring Boot + PostgreSQL.
 
 ## 3D model asset setup
 
-The storefront loads the model from:
+The current candidate asset is **00018_Stephan003 — Adult Caucasian man walking through public space in transitional seasonal clothing**, sold by HumanAlloy on Cubebrush:
+
+https://cubebrush.co/humanalloy/products/0w8dbg/00018_stephan003-adult-caucasian-man-walking-through-public-space-in-transitional-seasonal-clothing
+
+The product page lists a GLB archive (`00018_Stephan003_GLB.zip`, approximately 5.4 MB), about 40k triangles and a 2K colour texture. It is not rigged and is not animated.
+
+After obtaining a licence and confirming public WebGL display rights with the seller, extract the GLB and place the model at:
 
 `apps/web/public/models/man-in-hoodie.glb`
 
-Download the **Man in Hoodie** GLB from [Vinish.Dev — Casual People](https://vinish.dev/free-3d-models/casual-people), then place it at that exact path. The model is approximately 1.2 MB, rigged, and includes Idle, Walk and Run animation clips.
+The frontend path is retained as `/models/man-in-hoodie.glb` so the local model can be previewed without changing application code.
 
-**Required attribution (CC BY 4.0):**
+### Important licence / distribution note
 
-> "Man in Hoodie" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0.
+Cubebrush Basic and Commercial licences prohibit redistributing the original model or exposing it in a way that allows visitors to extract the original asset. A GLB loaded by a public browser-based 3D scene is normally retrievable by visitors. Do not deploy the model to a public website until HumanAlloy confirms in writing that this intended WebGL/portfolio use is permitted and what protection is required.
 
-The model is used with a scroll-driven rotation and its idle animation is played in the scene. Keep the attribution in the project when redistributing or deploying it. See `apps/web/public/models/README.md`.
+The model binary is intentionally excluded from Git via `.gitignore`; do not commit it to this public repository. The page indicates no attribution is required under the Cubebrush licence, but FOLD/FORM may credit HumanAlloy as a courtesy if the asset is approved for use.
 
 ## Monorepo
 
@@ -31,7 +37,7 @@ The model is used with a scroll-driven rotation and its idle animation is played
 apps/
   web/       React storefront (Vite + TypeScript)
     public/
-      models/  Local GLB assets and attribution notes
+      models/  Local-only licensed GLB asset (not committed)
   api/       Spring Boot REST API
 infra/
   docker-compose.yml
@@ -83,19 +89,19 @@ The defaults are suitable for local development. For custom settings, copy `.env
 ## Current implementation status
 
 - Responsive editorial storefront shell.
-- Rigged male 3D outfit loaded from a local GLB, with idle animation and scroll-driven 360° rotation.
+- Scroll-driven 360° rotation for a local GLB fashion scan.
 - Curated product grid, category filters and an in-browser demo bag.
 - Spring Boot product read API backed by PostgreSQL.
 - Flyway schema migration and starter product data.
 - CI build checks.
 
-The model binary is a separately downloaded licensed asset and is not committed in this repository by default. Download it using the instructions above before running the full 3D scene.
+The licensed model binary is not committed. Public deployment of the model is blocked pending written seller confirmation for WebGL display and appropriate anti-extraction requirements.
 
 Not yet implemented: product size/colour variants, persisted carts, authentication, customer accounts, checkout, payment gateway, order management and admin dashboard. These remain in the delivery roadmap.
 
 ## Roadmap
 
-1. Refine the 3D fashion experience and add additional outfit/product models.
+1. Secure explicit rights for browser-based 3D presentation and tune the scanned model's framing.
 2. Product catalogue, product details, sizes, colours and inventory.
 3. JWT authentication, customer accounts and persisted carts.
 4. Order creation, checkout and verified payment gateway integration.
