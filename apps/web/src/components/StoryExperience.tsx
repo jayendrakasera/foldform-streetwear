@@ -1,5 +1,5 @@
 import {Canvas} from "@react-three/fiber";
-import {Environment,ContactShadows,Float} from "@react-three/drei";
+import {Environment,ContactShadows} from "@react-three/drei";
 import {useEffect,useRef,useState} from "react";
 import gsap from "gsap";
 import {ScrollTrigger} from "gsap/ScrollTrigger";
@@ -19,7 +19,7 @@ export default function StoryExperience(){
  const active=chapters[chapter];
  return <section className="story-experience" id="story" aria-label="FOLD/FORM collection story"><div className="story-sticky">
  <div className="story-kicker">{active.index}</div><div className="story-copy"><p className="eyebrow">A STUDY IN EVERYDAY FORM</p><h2>{active.title.map(line=><span key={line}>{line}</span>)}</h2><p className="story-description">{active.body}</p><p className="story-note">{active.note}</p><a className="text-link" href="#shop">DISCOVER THE COLLECTION <ArrowDownRight size={16}/></a></div>
- <div className="mannequin-canvas" aria-label="Scroll to rotate the 3D outfit mannequin"><Canvas camera={{position:[0,.65,5.3],fov:34}} dpr={[1,1.7]} gl={{antialias:true,alpha:true,powerPreference:"high-performance"}} shadows><ambientLight intensity={1.15}/><directionalLight position={[4,7,5]} intensity={2.2} castShadow/><directionalLight position={[-4,3,-3]} intensity={1.05} color="#e8dfcf"/><Environment preset="studio"/><Float speed={.8} rotationIntensity={.035} floatIntensity={.12}><Mannequin progress={progress}/></Float><ContactShadows position={[0,-.58,0]} opacity={.28} scale={4.2} blur={2.8} far={2.5}/></Canvas></div>
+ <div className="mannequin-canvas" aria-label="Scroll to rotate the 3D male outfit model"><Canvas camera={{position:[0,.1,5.2],fov:34}} dpr={[1,1.7]} gl={{antialias:true,alpha:true,powerPreference:"high-performance"}} shadows><ambientLight intensity={1.15}/><directionalLight position={[4,7,5]} intensity={2.2} castShadow/><directionalLight position={[-4,3,-3]} intensity={1.05} color="#e8dfcf"/><Environment preset="studio"/><Mannequin progress={progress}/><ContactShadows position={[0,-1.19,0]} opacity={.28} scale={3.9} blur={2.8} far={2.5}/></Canvas></div>
  <div className="story-scroll-hint"><span>SCROLL TO EXPLORE</span><span className="scroll-line"/></div><div className="story-counter">0{chapter+1} <span>/</span> 03</div>
  </div></section>;
 }
