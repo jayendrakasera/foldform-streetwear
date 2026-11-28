@@ -1,39 +1,37 @@
-# Local 3D model asset — Stephan003
+# Local 3D model asset — Navy Jacket Portrait
 
-## Download
+## Download from Sketchfab
 
-Open the HumanAlloy product listing on Cubebrush:
+Open the model page:
 
-https://cubebrush.co/humanalloy/products/0w8dbg/00018_stephan003-adult-caucasian-man-walking-through-public-space-in-transitional-seasonal-clothing
+https://sketchfab.com/3d-models/navy-jacket-portrait-059c30509a5b4df9a77578a3c7fb3e56
 
-Choose the GLB archive:
+The listing identifies the model as downloadable and licensed under **CC Attribution (CC BY 4.0)**.
 
-`00018_Stephan003_GLB.zip` (about 5.4 MB)
+1. Sign in to Sketchfab if prompted.
+2. Click **Download 3D Model**.
+3. Download the available glTF package/archive.
+4. Extract the downloaded ZIP. Keep all referenced texture and binary files together.
+5. Do not rename a `.gltf` file to `.glb`; they are different formats. After extraction, note the actual model filename and extension so the frontend loader can target the right file.
 
-Extract the archive and locate the `.glb` file inside.
+The model listing reports 301.4k triangles, 150.7k vertices and says the model was generated with AI. The file size and animation tracks have not yet been verified; inspect the downloaded archive before deciding whether optimization or animation support is needed.
 
-## Local setup
+## Local folder
 
-Rename the extracted GLB to:
+Place the extracted model and every referenced resource under:
 
-`man-in-hoodie.glb`
+`apps/web/public/models/`
 
-Place it at:
+Do not flatten the archive if the `.gltf` references textures or a `.bin` file by relative path.
 
-`apps/web/public/models/man-in-hoodie.glb`
+## Required attribution
 
-The frontend already loads this path. The model is a static, unrigged scan, so it can rotate with page scroll but has no idle/walking animation clips.
+"Navy Jacket Portrait" by restore50, via Sketchfab:
+https://sketchfab.com/3d-models/navy-jacket-portrait-059c30509a5b4df9a77578a3c7fb3e56
 
-Product listing specifications: about 40k triangles, 2K colour texture, GLB format, not rigged, not animated.
+License: CC Attribution 4.0 International (CC BY 4.0):
+https://creativecommons.org/licenses/by/4.0/
 
-## Licence — read before using
+Changes: integrated into FOLD/FORM's Three.js / React Three Fiber scene, auto-fitted to the scene bounds and rotated in response to scroll.
 
-The Cubebrush listing offers:
-- Basic licence: $16; commercial use in one project, up to 1,000 end-product sales.
-- Commercial licence: $24; commercial use in unlimited projects and unlimited sales.
-
-The seller/Cubebrush retains ownership. The licence does not permit redistribution of the source model or making it publicly extractable. Because a public browser-based GLB viewer can expose the original file to visitors, **do not deploy this asset publicly until HumanAlloy confirms in writing that this WebGL/portfolio use is allowed and clarifies required anti-extraction measures**.
-
-The purchased model is not committed to this public repository. The `.gitignore` excludes GLB and ZIP files in this folder.
-
-The listing says credit is not required. Courtesy credit, if the seller approves its use: "3D scan: 00018_Stephan003 by HumanAlloy, licensed via Cubebrush."
+The local model folder's `.glb`, `.gltf`, `.bin`, texture and ZIP files are excluded from Git until the downloaded package structure and size are inspected.
