@@ -12,3 +12,8 @@ coverage/
 *.iml
 .DS_Store
 Thumbs.db
+
+# Licensed local-only 3D model assets — do not commit vendor binaries
+apps/web/public/models/*.glb
+apps/web/public/models/*.gltf
+apps/web/public/models/*.zip
