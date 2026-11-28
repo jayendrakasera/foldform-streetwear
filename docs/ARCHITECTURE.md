@@ -3,9 +3,9 @@
 ## Decisions
 - Monorepo: frontend and API evolve together but deploy independently.
 - Frontend: Vite + React + TypeScript. The 3D canvas is isolated from normal DOM content.
-- 3D: React Three Fiber and Drei load a locally stored GLB scan. GSAP ScrollTrigger maps page progress to a mutable ref, rotating the complete model through a full turn without a React render every frame.
-- 3D asset candidate: 00018_Stephan003 by HumanAlloy (Cubebrush). The product listing specifies about 40k triangles, a 2K colour texture, GLB format, and no rig/animation. The original binary is kept local and excluded from Git.
-- Asset licensing: obtain written confirmation from HumanAlloy before public WebGL deployment. The Cubebrush terms restrict redistribution and display in a way that enables extraction of the original asset.
+- 3D: React Three Fiber and Drei load the selected downloadable Sketchfab model. GSAP ScrollTrigger maps page progress to a mutable ref, rotating the complete model through a full turn without a React render every frame.
+- 3D asset: "Navy Jacket Portrait" by restore50 on Sketchfab, licensed CC Attribution (CC BY 4.0). The page lists 301.4k triangles, 150.7k vertices and identifies it as AI-generated. Credit the creator and link both model and licence; note that the model was integrated, fitted and scroll-rotated.
+- Performance: inspect the downloaded GLB/GLTF package size and optimize a copy if necessary. Preserve the source download.
 - Motion: Lenis is synchronized with GSAP / ScrollTrigger.
 - State: Zustand is reserved for cross-page client state; catalogue, inventory and orders remain server-authoritative.
 - API: Spring Boot REST API; DTOs are separate from persistence entities.
@@ -30,7 +30,7 @@ Prices and inventory are server-authoritative. The browser never determines paya
 
 ## Delivery phases
 1. Foundation, local database and responsive storefront.
-2. Licensed scanned 3D fashion model, scroll rotation, responsive framing, reduced-motion fallback and mobile performance.
+2. Licensed Sketchfab character, scroll rotation, responsive framing, reduced-motion fallback and mobile performance.
 3. Product catalogue, product details, variants and inventory.
 4. Authentication, cart persistence and stock handling.
 5. Orders and verified payment gateway integration.
