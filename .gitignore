@@ -13,7 +13,5 @@ coverage/
 .DS_Store
 Thumbs.db
 
-# Licensed local-only 3D model assets — do not commit vendor binaries
-apps/web/public/models/*.glb
-apps/web/public/models/*.gltf
+# Do not commit downloaded Sketchfab ZIP archives; commit extracted CC BY assets with attribution
 apps/web/public/models/*.zip
