@@ -1,10 +1,10 @@
-# FOLD/FORM — Streetwear Commerce
+# FOLD/FORM by Jayendra — Streetwear Commerce
 
 An original, minimal streetwear e-commerce experience with an editorial storefront and a scroll-driven 3D male fashion model.
 
-## Product direction
+## Brand and project contact\n\n**Brand:** FOLD/FORM by Jayendra  \n**Creator:** Jayendra Kasera  \n**Email:** jayendrakasera05@gmail.com  \n**WhatsApp:** https://wa.me/919407182240\n\nFOLD/FORM is a concept e-commerce portfolio project demonstrating editorial web design, interactive 3D and full-stack commerce foundations. It is not a live retail store.\n\n## Product direction
 
-FOLD/FORM is a fictional fashion label created for this portfolio project. The experience takes inspiration from modern fashion retail and editorial lookbooks without copying a brand identity, website assets or source code.
+FOLD/FORM is a fictional fashion label created and presented by Jayendra Kasera as a portfolio project. The experience takes inspiration from modern fashion retail and editorial lookbooks without copying a brand identity, website assets or source code.
 
 - Minimal visual direction: warm paper tones, ink typography, generous whitespace and editorial photography.
 - Signature 3D moment: a downloadable male character in a navy jacket. Scroll rotates the model through a full turn.
