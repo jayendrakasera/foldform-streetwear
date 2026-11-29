@@ -73,6 +73,37 @@ ALTER TABLE order_items
 
 CREATE INDEX idx_order_items_variant_id ON order_items(product_variant_id);
 
+-- Reconcile any orders created before size-level stock tracking was introduced.
+-- Completed legacy orders consume stock; open legacy orders reserve stock.
+WITH sold AS (
+    SELECT oi.product_variant_id, SUM(oi.quantity)::INTEGER AS quantity
+    FROM order_items oi
+    JOIN customer_orders co ON co.id = oi.order_id
+    WHERE co.status IN ('FULFILLED', 'DELIVERED')
+    GROUP BY oi.product_variant_id
+),
+reserved AS (
+    SELECT oi.product_variant_id, SUM(oi.quantity)::INTEGER AS quantity
+    FROM order_items oi
+    JOIN customer_orders co ON co.id = oi.order_id
+    WHERE co.status IN ('AWAITING_PAYMENT', 'CONFIRMED', 'PROCESSING', 'SHIPPED')
+    GROUP BY oi.product_variant_id
+),
+stock_totals AS (
+    SELECT pv.id,
+           COALESCE(sold.quantity, 0) AS sold_quantity,
+           COALESCE(reserved.quantity, 0) AS reserved_quantity
+    FROM product_variants pv
+    LEFT JOIN sold ON sold.product_variant_id = pv.id
+    LEFT JOIN reserved ON reserved.product_variant_id = pv.id
+)
+UPDATE product_variants pv
+SET quantity_on_hand = GREATEST(pv.quantity_on_hand - totals.sold_quantity, totals.reserved_quantity),
+    quantity_reserved = totals.reserved_quantity,
+    updated_at = CURRENT_TIMESTAMP
+FROM stock_totals totals
+WHERE totals.id = pv.id;
+
 ALTER TABLE customer_orders
     ADD COLUMN payment_status VARCHAR(24) NOT NULL DEFAULT 'PENDING',
     ADD CONSTRAINT ck_customer_orders_payment_status
