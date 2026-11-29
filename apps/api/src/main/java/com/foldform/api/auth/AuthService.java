@@ -34,6 +34,7 @@ public class AuthService {
             request.fullName().trim(),
             email,
             passwordEncoder.encode(request.password()),
+            UserRole.CUSTOMER,
             Instant.now()
         );
         account = accounts.save(account);
