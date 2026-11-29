@@ -50,6 +50,9 @@ public class AdminController {
         return adminService.adjustStock(variantId, request, actorId(jwt));
     }
 
+    @GetMapping("/products")
+    public List<AdminService.ProductRow> products() { return adminService.listProducts(); }
+
     @PatchMapping("/products/{productId}")
     public AdminService.ProductRow updateProduct(@AuthenticationPrincipal Jwt jwt,
         @PathVariable UUID productId,
