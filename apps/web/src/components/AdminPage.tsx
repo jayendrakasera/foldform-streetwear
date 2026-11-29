@@ -141,7 +141,7 @@ export default function AdminPage({ session, onLogout, onBackToStore }: AdminPag
                   setNotice(`${order.orderNumber} updated to ${status.replaceAll("_"," ")}.`);
                   await refresh();
                 }}/>)}
-              </tbody></table>{orders.length === 0 && <EmptyState text="No orders yet. New orders will appear here."/></div>
+              </tbody></table>{orders.length === 0 && <EmptyState text="No orders yet. New orders will appear here."/>}</div>
               <p className="admin-small-note">Confirm an order only after checking the payment arrangement. Payment status is shown separately; this panel does not collect or verify payments.</p>
             </section>}
 
