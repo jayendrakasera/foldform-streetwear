@@ -25,7 +25,8 @@ export interface DeliveryAddressInput {
 export interface CreatedOrder {
   id: string;
   orderNumber: string;
-  status: "AWAITING_PAYMENT" | "CONFIRMED" | "CANCELLED" | "FULFILLED" | string;
+  status: "AWAITING_PAYMENT" | "CONFIRMED" | "PROCESSING" | "SHIPPED" | "DELIVERED" | "CANCELLED" | "RETURNED" | string;
+  paymentStatus: "PENDING" | "PAID" | "FAILED" | "REFUNDED" | string;
   subtotal: number;
   shippingFee: number;
   total: number;
