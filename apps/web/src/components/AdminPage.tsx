@@ -205,6 +205,7 @@ function OrderRow({order,onUpdated}:{order:CreatedOrder;onUpdated:(status:string
   const [next,setNext] = useState(transitions[order.status]?.[0] ?? "");
   const [busy,setBusy] = useState(false);
   const [error,setError] = useState("");
+  const [expanded,setExpanded] = useState(false);
   const choices=transitions[order.status] ?? [];
   async function submit() {
     if(!next) return;
@@ -213,15 +214,29 @@ function OrderRow({order,onUpdated}:{order:CreatedOrder;onUpdated:(status:string
     catch(err) { setError(err instanceof Error ? err.message : "Could not update order."); }
     finally { setBusy(false); }
   }
-  return <tr>
-    <td><strong>{order.orderNumber}</strong><small>{order.items.reduce((sum,item)=>sum+item.quantity,0)} item(s)</small></td>
-    <td>{order.deliveryAddress.recipientName}<small>{order.deliveryAddress.email}</small></td>
-    <td>{new Date(order.createdAt).toLocaleDateString("en-IN")}</td>
-    <td><strong>{formatPrice(Number(order.total))}</strong></td>
-    <td><StatusPill status={order.paymentStatus}/></td>
-    <td><StatusPill status={order.status}/></td>
-    <td>{choices.length===0 ? <span className="admin-muted">—</span> : <div className="admin-row-action"><select value={next} onChange={e=>setNext(e.target.value)}>{choices.map(choice=><option key={choice} value={choice}>{choice.replaceAll("_"," ")}</option>)}</select><button onClick={()=>void submit()} disabled={busy}>{busy?"…":"SAVE"}</button>{error&&<small className="admin-inline-error">{error}</small>}</div>}</td>
-  </tr>;
+  const address=order.deliveryAddress;
+  return <>
+    <tr>
+      <td><strong>{order.orderNumber}</strong><small>{order.items.reduce((sum,item)=>sum+item.quantity,0)} item(s)</small></td>
+      <td>{address.recipientName}<small>{address.email}</small></td>
+      <td>{new Date(order.createdAt).toLocaleDateString("en-IN")}</td>
+      <td><strong>{formatPrice(Number(order.total))}</strong></td>
+      <td><StatusPill status={order.paymentStatus}/></td>
+      <td><StatusPill status={order.status}/></td>
+      <td><div className="admin-row-action">
+        {choices.length>0 ? <><select value={next} onChange={e=>setNext(e.target.value)}>{choices.map(choice=><option key={choice} value={choice}>{choice.replaceAll("_"," ")}</option>)}</select><button onClick={()=>void submit()} disabled={busy}>{busy?"…":"SAVE"}</button></> : <span className="admin-muted">FINAL</span>}
+        <button className="admin-details-button" onClick={()=>setExpanded(value=>!value)}>{expanded?"HIDE":"DETAILS"}</button>
+        {error&&<small className="admin-inline-error">{error}</small>}
+      </div></td>
+    </tr>
+    {expanded && <tr className="admin-order-detail-row"><td colSpan={7}>
+      <div className="admin-order-detail">
+        <section><p className="admin-kicker">DELIVERY DETAILS</p><strong>{address.recipientName}</strong><span>{address.phone}</span><span>{address.email}</span><p>{address.addressLine1}{address.addressLine2 ? `, ${address.addressLine2}` : ""}<br/>{address.city}, {address.state} {address.postalCode}<br/>{address.country}</p></section>
+        <section><p className="admin-kicker">ORDER ITEMS</p>{order.items.map((item,index)=><div className="admin-detail-item" key={`${item.productId}-${item.size}-${index}`}><div><strong>{item.productName}</strong><small>{item.color} · SIZE {item.size} · QTY {item.quantity}</small></div><b>{formatPrice(Number(item.lineTotal))}</b></div>)}<div className="admin-detail-total"><span>SUBTOTAL</span><strong>{formatPrice(Number(order.subtotal))}</strong></div><div className="admin-detail-total"><span>SHIPPING</span><strong>{Number(order.shippingFee)===0?"COMPLIMENTARY":formatPrice(Number(order.shippingFee))}</strong></div><div className="admin-detail-total grand"><span>TOTAL</span><strong>{formatPrice(Number(order.total))}</strong></div></section>
+      </div>
+      <p className="admin-small-note">Payment state: {order.paymentStatus}. Updating fulfilment status does not record or verify a payment.</p>
+    </td></tr>}
+  </>;
 }
 
 function InventoryRowEditor({row,onSave}:{row:InventoryRow;onSave:(quantity:number,note:string)=>Promise<void>}) {
