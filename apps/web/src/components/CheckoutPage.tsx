@@ -117,7 +117,7 @@ export default function CheckoutPage({ session, items, onBack, onOrderCreated, o
             {items.map(item => (
               <div className="checkout-item" key={item.productId}>
                 <img src={item.image} alt={item.name}/>
-                <div><strong>{item.name}</strong><span>{item.color} · QTY {item.quantity}</span><b>{formatPrice(item.price * item.quantity)}</b></div>
+                <div><strong>{item.name}</strong><span>{item.color} · SIZE {item.size} · QTY {item.quantity}</span><b>{formatPrice(item.price * item.quantity)}</b></div>
               </div>
             ))}
           </div>
