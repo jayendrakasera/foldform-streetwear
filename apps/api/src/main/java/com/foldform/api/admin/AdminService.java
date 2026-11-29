@@ -226,8 +226,12 @@ public class AdminService {
     }
 
     private UserAccountEntity requireAdmin(UUID actorId) {
-        return customers.findById(actorId)
+        UserAccountEntity actor = customers.findById(actorId)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Admin account not found."));
+        if (actor.getRole() != com.foldform.api.auth.UserRole.ADMIN) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Administrator privileges are required.");
+        }
+        return actor;
     }
 
     private Map<OrderStatus, Set<OrderStatus>> allowedTransitions() {
