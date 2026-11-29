@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import {
-  Activity, ArrowDownRight, ArrowLeft, ArrowUpRight, Boxes, ClipboardList,
+  Activity, ArrowUpRight, Boxes, ClipboardList,
   LayoutDashboard, LogOut, Package, RefreshCw, ShieldCheck, ShoppingBag,
-  Users, AlertTriangle, Check, X
+  Users, AlertTriangle, Check
 } from "lucide-react";
 import type { AuthSession } from "../lib/auth";
 import { formatPrice } from "../data/products";
