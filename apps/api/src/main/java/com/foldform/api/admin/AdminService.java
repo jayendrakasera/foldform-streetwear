@@ -141,6 +141,15 @@ public class AdminService {
             variant.getAvailableQuantity() <= LOW_STOCK_THRESHOLD);
     }
 
+    @Transactional(readOnly = true)
+    public List<ProductRow> listProducts() {
+        return products.findAllByOrderByCreatedAtDesc().stream()
+            .map(product -> new ProductRow(product.getId(), product.getSlug(), product.getName(),
+                product.getCategory(), product.getPrice(), product.getColor(), product.getImageUrl(),
+                product.isActive()))
+            .toList();
+    }
+
     @Transactional
     public ProductRow updateProduct(UUID productId, AdminRequests.ProductUpdateRequest request, UUID actorId) {
         ProductEntity product = products.findById(productId)
