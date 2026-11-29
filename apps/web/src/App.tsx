@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { ArrowDown, ArrowRight, ArrowUpRight, Menu, Search, ShoppingBag, X, UserRound } from "lucide-react";
+import { ArrowDown, ArrowRight, ArrowUpRight, Menu, Search, ShoppingBag, X, UserRound, ShieldCheck } from "lucide-react";
 import StoryExperience from "./components/StoryExperience";
 import AuthPage from "./components/AuthPage";
 import CheckoutPage from "./components/CheckoutPage";
