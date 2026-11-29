@@ -26,7 +26,7 @@ CREATE INDEX idx_product_variants_product_active
 CREATE UNIQUE INDEX uk_product_variant_default
     ON product_variants(product_id) WHERE is_default = TRUE;
 
--- Demo starting stock for this portfolio catalogue. Admins can adjust quantities later.
+-- Initial demo stock for the portfolio catalogue. These quantities are editable in the admin panel.
 INSERT INTO product_variants (id, product_id, sku, size, color, quantity_on_hand, is_default)
 VALUES
     (gen_random_uuid(), 'b95f0e89-12f8-45c8-a531-000000000001', 'FF-TEE-CHALK-XS', 'XS', 'Chalk', 8, FALSE),
@@ -55,7 +55,7 @@ ALTER TABLE order_items
     ADD COLUMN product_variant_id UUID,
     ADD COLUMN variant_size VARCHAR(16);
 
--- Existing historical order lines are mapped to each product's default demo size.
+-- Backfill existing order items to each product's default demo size.
 UPDATE order_items oi
 SET product_variant_id = pv.id,
     variant_size = pv.size
@@ -73,6 +73,11 @@ ALTER TABLE order_items
 
 CREATE INDEX idx_order_items_variant_id ON order_items(product_variant_id);
 
+ALTER TABLE customer_orders
+    ADD COLUMN payment_status VARCHAR(24) NOT NULL DEFAULT 'PENDING',
+    ADD CONSTRAINT ck_customer_orders_payment_status
+    CHECK (payment_status IN ('PENDING', 'PAID', 'FAILED', 'REFUNDED'));
+
 CREATE TABLE inventory_movements (
     id UUID PRIMARY KEY,
     product_variant_id UUID NOT NULL REFERENCES product_variants(id) ON DELETE RESTRICT,
@@ -86,3 +91,15 @@ CREATE TABLE inventory_movements (
 
 CREATE INDEX idx_inventory_movements_variant_created
     ON inventory_movements(product_variant_id, created_at DESC);
+
+CREATE TABLE admin_activity (
+    id UUID PRIMARY KEY,
+    actor_user_id UUID REFERENCES customer_accounts(id) ON DELETE SET NULL,
+    action VARCHAR(64) NOT NULL,
+    target_type VARCHAR(64) NOT NULL,
+    target_id VARCHAR(80) NOT NULL,
+    details VARCHAR(500),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX idx_admin_activity_created ON admin_activity(created_at DESC);
