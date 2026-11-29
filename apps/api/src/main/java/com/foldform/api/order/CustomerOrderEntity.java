@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.UUID;
 
 import com.foldform.api.auth.UserAccountEntity;
+import com.foldform.api.product.ProductVariantEntity;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -23,58 +24,34 @@ import jakarta.persistence.Table;
 @Entity
 @Table(name = "customer_orders")
 public class CustomerOrderEntity {
-    @Id
-    private UUID id;
-
-    @Column(name = "order_number", nullable = false, unique = true, length = 32)
-    private String orderNumber;
+    @Id private UUID id;
+    @Column(name = "order_number", nullable = false, unique = true, length = 32) private String orderNumber;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "customer_id", nullable = false)
     private UserAccountEntity customer;
 
-    @Column(name = "customer_name", nullable = false, length = 100)
-    private String customerName;
-
-    @Column(name = "customer_email", nullable = false, length = 254)
-    private String customerEmail;
-
-    @Column(nullable = false, length = 24)
-    private String phone;
-
-    @Column(name = "address_line_1", nullable = false, length = 180)
-    private String addressLine1;
-
-    @Column(name = "address_line_2", length = 180)
-    private String addressLine2;
-
-    @Column(nullable = false, length = 80)
-    private String city;
-
-    @Column(nullable = false, length = 80)
-    private String state;
-
-    @Column(name = "postal_code", nullable = false, length = 16)
-    private String postalCode;
-
-    @Column(nullable = false, length = 80)
-    private String country;
-
-    @Column(nullable = false, precision = 10, scale = 2)
-    private BigDecimal subtotal;
-
-    @Column(name = "shipping_fee", nullable = false, precision = 10, scale = 2)
-    private BigDecimal shippingFee;
-
-    @Column(nullable = false, precision = 10, scale = 2)
-    private BigDecimal total;
+    @Column(name = "customer_name", nullable = false, length = 100) private String customerName;
+    @Column(name = "customer_email", nullable = false, length = 254) private String customerEmail;
+    @Column(nullable = false, length = 24) private String phone;
+    @Column(name = "address_line_1", nullable = false, length = 180) private String addressLine1;
+    @Column(name = "address_line_2", length = 180) private String addressLine2;
+    @Column(nullable = false, length = 80) private String city;
+    @Column(nullable = false, length = 80) private String state;
+    @Column(name = "postal_code", nullable = false, length = 16) private String postalCode;
+    @Column(nullable = false, length = 80) private String country;
+    @Column(nullable = false, precision = 10, scale = 2) private BigDecimal subtotal;
+    @Column(name = "shipping_fee", nullable = false, precision = 10, scale = 2) private BigDecimal shippingFee;
+    @Column(nullable = false, precision = 10, scale = 2) private BigDecimal total;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 32)
     private OrderStatus status;
 
-    @Column(name = "created_at", nullable = false)
-    private Instant createdAt;
+    @Column(name = "payment_status", nullable = false, length = 24)
+    private String paymentStatus = "PENDING";
+
+    @Column(name = "created_at", nullable = false) private Instant createdAt;
 
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<OrderItemEntity> items = new ArrayList<>();
@@ -82,21 +59,10 @@ public class CustomerOrderEntity {
     protected CustomerOrderEntity() {}
 
     public CustomerOrderEntity(
-        UUID id,
-        String orderNumber,
-        UserAccountEntity customer,
-        String phone,
-        String addressLine1,
-        String addressLine2,
-        String city,
-        String state,
-        String postalCode,
-        String country,
-        BigDecimal subtotal,
-        BigDecimal shippingFee,
-        BigDecimal total,
-        OrderStatus status,
-        Instant createdAt
+        UUID id, String orderNumber, UserAccountEntity customer, String phone,
+        String addressLine1, String addressLine2, String city, String state,
+        String postalCode, String country, BigDecimal subtotal, BigDecimal shippingFee,
+        BigDecimal total, OrderStatus status, Instant createdAt
     ) {
         this.id = id;
         this.orderNumber = orderNumber;
@@ -117,21 +83,11 @@ public class CustomerOrderEntity {
         this.createdAt = createdAt;
     }
 
-    public void addItem(
-        UUID productId,
-        String productName,
-        String productSlug,
-        String color,
-        BigDecimal unitPrice,
-        int quantity,
-        BigDecimal lineTotal
-    ) {
-        items.add(new OrderItemEntity(
-            UUID.randomUUID(), this, productId, productName, productSlug, color,
-            unitPrice, quantity, lineTotal
-        ));
+    public void addItem(ProductVariantEntity variant, int quantity, BigDecimal lineTotal) {
+        items.add(new OrderItemEntity(UUID.randomUUID(), this, variant, variant.getProduct().getPrice(), quantity, lineTotal));
     }
 
+    public void updateStatus(OrderStatus status) { this.status = status; }
     public UUID getId() { return id; }
     public String getOrderNumber() { return orderNumber; }
     public UserAccountEntity getCustomer() { return customer; }
@@ -148,6 +104,7 @@ public class CustomerOrderEntity {
     public BigDecimal getShippingFee() { return shippingFee; }
     public BigDecimal getTotal() { return total; }
     public OrderStatus getStatus() { return status; }
+    public String getPaymentStatus() { return paymentStatus; }
     public Instant getCreatedAt() { return createdAt; }
     public List<OrderItemEntity> getItems() { return items; }
 }
