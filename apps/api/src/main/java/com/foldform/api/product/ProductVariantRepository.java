@@ -15,8 +15,9 @@ public interface ProductVariantRepository extends JpaRepository<ProductVariantEn
     List<ProductVariantEntity> findAllByProduct_IdAndActiveTrueOrderBySizeAsc(UUID productId);
     List<ProductVariantEntity> findAllByOrderByProduct_NameAscSizeAsc();
     List<ProductVariantEntity> findAllByActiveTrueOrderByProduct_NameAscSizeAsc();
-    List<ProductVariantEntity> findAllByQuantityOnHandLessThanEqualOrderByQuantityOnHandAsc(int threshold);
-    List<ProductVariantEntity> findAllByProduct_Id(UUID productId);
+
+    @Query("select v from ProductVariantEntity v where v.active = true and (v.quantityOnHand - v.quantityReserved) <= :threshold order by (v.quantityOnHand - v.quantityReserved) asc")
+    List<ProductVariantEntity> findLowStock(@Param("threshold") int threshold);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select v from ProductVariantEntity v where v.product.id = :productId and v.size = :size and v.active = true")
