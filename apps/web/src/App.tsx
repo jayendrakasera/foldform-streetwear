@@ -4,9 +4,10 @@ import StoryExperience from "./components/StoryExperience";
 import AuthPage from "./components/AuthPage";
 import CheckoutPage from "./components/CheckoutPage";
 import OrdersPage from "./components/OrdersPage";
+import AdminPage from "./components/AdminPage";
 import { clearAuthSession, loadAuthSession, saveAuthSession, type AuthMode, type AuthSession } from "./lib/auth";
 import type { CheckoutItem } from "./lib/orders";
-import { formatPrice, initialProducts, type Product } from "./data/products";
+import { defaultSizeForProduct, formatPrice, initialProducts, type Product } from "./data/products";
 
 const apiBase = import.meta.env.VITE_API_URL ?? "http://localhost:8080";
 const BAG_KEY = "foldform.shopping-bag";
@@ -14,11 +15,14 @@ const BAG_KEY = "foldform.shopping-bag";
 function loadBag(): Record<string, number> {
   try {
     const parsed = JSON.parse(localStorage.getItem(BAG_KEY) ?? "{}") as Record<string, number>;
-    return Object.fromEntries(
-      Object.entries(parsed).filter(([id, quantity]) =>
-        typeof id === "string" && Number.isInteger(quantity) && quantity > 0 && quantity <= 10
-      )
-    );
+    const migrated: Record<string, number> = {};
+    for (const [key, quantity] of Object.entries(parsed)) {
+      if (!Number.isInteger(quantity) || quantity <= 0 || quantity > 10) continue;
+      const [productId, existingSize] = key.split("::");
+      const size = existingSize || defaultSizeForProduct(productId);
+      migrated[`${productId}::${size}`] = Math.min(10, (migrated[`${productId}::${size}`] ?? 0) + quantity);
+    }
+    return migrated;
   } catch {
     return {};
   }
@@ -30,6 +34,7 @@ export default function App() {
   const [bagOpen, setBagOpen] = useState(false);
   const [mobileMenu, setMobileMenu] = useState(false);
   const [category, setCategory] = useState("All");
+  const [selectedSizes, setSelectedSizes] = useState<Record<string, string>>({});
   const [route, setRoute] = useState(window.location.pathname);
   const [authSession, setAuthSession] = useState<AuthSession | null>(() => loadAuthSession());
   const [redirectAfterAuth, setRedirectAfterAuth] = useState("/");
@@ -54,36 +59,60 @@ export default function App() {
     const controller = new AbortController();
     fetch(`${apiBase}/api/v1/products`, { signal: controller.signal })
       .then(response => response.ok ? response.json() : Promise.reject())
-      .then((data: Array<{ id: string; name: string; category: Product["category"]; price: number; color: string; imageUrl: string; badge?: string }>) => {
-        if (data.length) setProducts(data.map(product => ({ ...product, image: product.imageUrl })));
+      .then((data: Array<{ id: string; name: string; category: Product["category"]; price: number; color: string; imageUrl: string; badge?: string; variants?: Array<{ size: string; availableQuantity: number }> }>) => {
+        if (data.length) setProducts(data.map(product => ({
+          ...product,
+          image: product.imageUrl,
+          sizes: product.variants?.filter(variant => variant.availableQuantity > 0).map(variant => variant.size) ?? [],
+        })));
       })
       .catch(() => undefined);
     return () => controller.abort();
   }, []);
 
-  const count = Object.values(bag).reduce((sum, quantity) => sum + quantity, 0);
-  const bagItems = useMemo(() => products.filter(product => bag[product.id]), [products, bag]);
-  const subtotal = bagItems.reduce((sum, product) => sum + product.price * bag[product.id], 0);
+  useEffect(() => {
+    setSelectedSizes(current => {
+      const next = { ...current };
+      products.forEach(product => {
+        if (!next[product.id] || !product.sizes.includes(next[product.id])) {
+          const preferred = defaultSizeForProduct(product.id);
+          next[product.id] = product.sizes.includes(preferred) ? preferred : (product.sizes[0] ?? "");
+        }
+      });
+      return next;
+    });
+  }, [products]);
+
+  const bagItems = useMemo(() => Object.entries(bag).flatMap(([cartKey, quantity]) => {
+    const [productId, size] = cartKey.split("::");
+    const product = products.find(item => item.id === productId);
+    return product ? [{ ...product, cartKey, size, quantity }] : [];
+  }), [products, bag]);
+  const count = bagItems.reduce((sum, item) => sum + item.quantity, 0);
+  const subtotal = bagItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
   const visible = category === "All" ? products : products.filter(product => product.category === category);
-  const checkoutItems: CheckoutItem[] = bagItems.map(product => ({
-    productId: product.id,
-    name: product.name,
-    color: product.color,
-    image: product.image,
-    price: product.price,
-    quantity: bag[product.id],
+  const checkoutItems: CheckoutItem[] = bagItems.map(item => ({
+    productId: item.id,
+    name: item.name,
+    color: item.color,
+    size: item.size,
+    image: item.image,
+    price: item.price,
+    quantity: item.quantity,
   }));
 
-  const add = (id: string) => {
-    setBag(current => ({ ...current, [id]: Math.min(10, (current[id] ?? 0) + 1) }));
+  const add = (id: string, size: string) => {
+    if (!size) return;
+    const cartKey = `${id}::${size}`;
+    setBag(current => ({ ...current, [cartKey]: Math.min(10, (current[cartKey] ?? 0) + 1) }));
   };
 
-  const change = (id: string, delta: number) => {
+  const change = (cartKey: string, delta: number) => {
     setBag(current => {
       const next = { ...current };
-      const quantity = (next[id] ?? 0) + delta;
-      if (quantity <= 0) delete next[id];
-      else next[id] = Math.min(10, quantity);
+      const quantity = (next[cartKey] ?? 0) + delta;
+      if (quantity <= 0) delete next[cartKey];
+      else next[cartKey] = Math.min(10, quantity);
       return next;
     });
   };
@@ -111,6 +140,14 @@ export default function App() {
   );
 
   if (authMode) return authPage(authMode, redirectAfterAuth);
+
+  if (route === "/admin") {
+    if (!authSession) return authPage("login", "/admin");
+    if (authSession.user.role !== "ADMIN") {
+      return <main className="admin-access-denied"><ShieldCheck size={28}/><h1>Admin access only.</h1><p>This account does not have administrator privileges.</p><button onClick={() => navigate("/")}>RETURN TO STORE</button></main>;
+    }
+    return <AdminPage session={authSession} onLogout={logout} onBackToStore={() => navigate("/")}/>;
+  }
 
   if (route === "/checkout" || route === "/orders") {
     if (!authSession) return authPage("login", route);
@@ -147,6 +184,7 @@ export default function App() {
           <button className="icon-button search-button" aria-label="Go to collection" onClick={() => document.getElementById("shop")?.scrollIntoView({ behavior: "smooth" })}><Search size={19}/></button>
           {authSession ? (
             <>
+              {authSession.user.role === "ADMIN" && <a className="account-button orders-nav-link" href="/admin" onClick={event => { event.preventDefault(); navigate("/admin"); }}>ADMIN</a>}
               <a className="account-button orders-nav-link" href="/orders" onClick={event => { event.preventDefault(); navigate("/orders"); }}>ORDERS</a>
               <button className="account-button" onClick={logout}><UserRound size={16}/> LOG OUT</button>
             </>
@@ -177,9 +215,9 @@ export default function App() {
               <article className="product-card" key={product.id}>
                 <div className="product-image"><img src={product.image} alt={product.name} loading={index > 1 ? "lazy" : "eager"}/>
                   {product.badge && <span className="product-badge">{product.badge}</span>}
-                  <button className="quick-add" onClick={() => { add(product.id); setBagOpen(true); }}>QUICK ADD <span>+</span></button>
+                  <button className="quick-add" disabled={!selectedSizes[product.id]} onClick={() => { add(product.id, selectedSizes[product.id]); setBagOpen(true); }}>QUICK ADD <span>+</span></button>
                 </div>
-                <div className="product-meta"><div><h3>{product.name}</h3><p>{product.color} / RELAXED FIT</p></div><strong>{formatPrice(product.price)}</strong></div>
+                <div className="product-meta"><div><h3>{product.name}</h3><p>{product.color} / RELAXED FIT</p><label className="product-size-picker"><span>SIZE</span><select value={selectedSizes[product.id] ?? ""} onChange={event => setSelectedSizes(current => ({ ...current, [product.id]: event.target.value }))} disabled={product.sizes.length === 0}>{product.sizes.length ? product.sizes.map(size => <option key={size} value={size}>{size}</option>) : <option value="">SOLD OUT</option>}</select></label></div><strong>{formatPrice(product.price)}</strong></div>
               </article>
             ))}
           </div>
@@ -210,8 +248,8 @@ export default function App() {
               <div className="empty-bag"><p>Your bag is taking a breather.</p><button onClick={() => setBagOpen(false)}>KEEP EXPLORING</button></div>
             ) : (
               <>
-                <div className="bag-list">{bagItems.map(product => (
-                  <div className="bag-item" key={product.id}><img src={product.image} alt={product.name}/><div><h3>{product.name}</h3><p>{formatPrice(product.price)}</p><div className="quantity-control"><button onClick={() => change(product.id, -1)} aria-label="Decrease quantity">−</button><span>{bag[product.id]}</span><button onClick={() => change(product.id, 1)} aria-label="Increase quantity" disabled={bag[product.id] >= 10}>+</button></div></div></div>
+                <div className="bag-list">{bagItems.map(item => (
+                  <div className="bag-item" key={item.cartKey}><img src={item.image} alt={item.name}/><div><h3>{item.name}</h3><p>{formatPrice(item.price)} · {item.color} / SIZE {item.size}</p><div className="quantity-control"><button onClick={() => change(item.cartKey, -1)} aria-label="Decrease quantity">−</button><span>{item.quantity}</span><button onClick={() => change(item.cartKey, 1)} aria-label="Increase quantity" disabled={item.quantity >= 10}>+</button></div></div></div>
                 ))}</div>
                 <div className="bag-summary"><div><span>SUBTOTAL</span><strong>{formatPrice(subtotal)}</strong></div><p>Shipping is complimentary on orders over ₹4,000. Standard shipping is ₹99.</p>
                   <button onClick={() => {
