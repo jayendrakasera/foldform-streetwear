@@ -174,7 +174,7 @@ export default function AdminPage({ session, onLogout, onBackToStore }: AdminPag
 
             {tab === "customers" && <section className="admin-content">
               <div className="admin-section-intro"><div><p className="admin-kicker">CUSTOMER DIRECTORY</p><h2>People behind<br/><em>the orders.</em></h2></div><div className="admin-filter-count">LATEST {customers.length}</div></div>
-              <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>CUSTOMER</th><th>EMAIL</th><th>ROLE</th><th>JOINED</th></tr></thead><tbody>{customers.map(customer => <tr key={customer.id}><td>{customer.fullName}</td><td>{customer.email}</td><td><StatusPill status={customer.role}/></td><td>{new Date(customer.createdAt).toLocaleDateString("en-IN")}</td></tr>)}</tbody></table>{customers.length === 0 && <EmptyState text="No customer accounts yet."/ >}</div>
+              <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>CUSTOMER</th><th>EMAIL</th><th>ROLE</th><th>JOINED</th></tr></thead><tbody>{customers.map(customer => <tr key={customer.id}><td>{customer.fullName}</td><td>{customer.email}</td><td><StatusPill status={customer.role}/></td><td>{new Date(customer.createdAt).toLocaleDateString("en-IN")}</td></tr>)}</tbody></table>{customers.length === 0 && <EmptyState text="No customer accounts yet."/>}</div>
             </section>}
 
             {tab === "activity" && <section className="admin-content">
