@@ -33,7 +33,7 @@ export default function OrdersPage({ session, onBack }: OrdersPageProps) {
         : <div className="orders-list">{orders.map(order => (
           <article className="orders-card" key={order.id}>
             <div className="orders-card-top"><div><span>ORDER NUMBER</span><strong>{order.orderNumber}</strong></div><span className="orders-status">{order.status.replaceAll("_", " ")}</span></div>
-            <div className="orders-card-items">{order.items.map(item => <div key={item.productId}><span>{item.productName} × {item.quantity}</span><strong>{formatPrice(Number(item.lineTotal))}</strong></div>)}</div>
+            <div className="orders-card-items">{order.items.map(item => <div key={item.productId}><span>{item.productName} · {item.size} × {item.quantity}</span><strong>{formatPrice(Number(item.lineTotal))}</strong></div>)}</div>
             <div className="orders-card-bottom"><span>{new Date(order.createdAt).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}</span><strong>{formatPrice(Number(order.total))}</strong></div>
             {order.status === "AWAITING_PAYMENT" && <p className="orders-pending-note">Payment has not been collected. Online payment will be enabled in a later milestone.</p>}
           </article>
