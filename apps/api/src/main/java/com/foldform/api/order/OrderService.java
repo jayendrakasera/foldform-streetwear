@@ -10,8 +10,11 @@ import java.util.UUID;
 
 import com.foldform.api.auth.UserAccountEntity;
 import com.foldform.api.auth.UserAccountRepository;
-import com.foldform.api.product.ProductEntity;
+import com.foldform.api.inventory.InventoryMovementEntity;
+import com.foldform.api.inventory.InventoryMovementRepository;
 import com.foldform.api.product.ProductRepository;
+import com.foldform.api.product.ProductVariantEntity;
+import com.foldform.api.product.ProductVariantRepository;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -24,17 +27,16 @@ public class OrderService {
     private static final BigDecimal STANDARD_SHIPPING_FEE = new BigDecimal("99.00");
 
     private final CustomerOrderRepository orders;
-    private final ProductRepository products;
+    private final ProductVariantRepository variants;
     private final UserAccountRepository customers;
+    private final InventoryMovementRepository movements;
 
-    public OrderService(
-        CustomerOrderRepository orders,
-        ProductRepository products,
-        UserAccountRepository customers
-    ) {
+    public OrderService(CustomerOrderRepository orders, ProductVariantRepository variants,
+        UserAccountRepository customers, InventoryMovementRepository movements) {
         this.orders = orders;
-        this.products = products;
+        this.variants = variants;
         this.customers = customers;
+        this.movements = movements;
     }
 
     @Transactional
@@ -42,81 +44,72 @@ public class OrderService {
         UserAccountEntity customer = customers.findById(customerId)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Customer account not found."));
 
-        Map<UUID, Integer> quantities = new HashMap<>();
+        Map<String, Integer> quantities = new HashMap<>();
+        Map<String, UUID> productIds = new HashMap<>();
         for (OrderRequests.ItemRequest item : request.items()) {
-            quantities.merge(item.productId(), item.quantity(), Integer::sum);
+            String size = item.size().trim().toUpperCase();
+            String key = item.productId() + "|" + size;
+            quantities.merge(key, item.quantity(), Integer::sum);
+            productIds.put(key, item.productId());
         }
 
         if (quantities.values().stream().anyMatch(quantity -> quantity > 10)) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Maximum quantity per product is 10.");
-        }
-
-        Map<UUID, ProductEntity> activeProducts = new HashMap<>();
-        products.findAllByActiveTrueOrderByCreatedAtDesc()
-            .forEach(product -> activeProducts.put(product.getId(), product));
-
-        if (!activeProducts.keySet().containsAll(quantities.keySet())) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "One or more products are unavailable. Refresh your bag and try again.");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Maximum quantity per product size is 10.");
         }
 
         BigDecimal subtotal = BigDecimal.ZERO;
-        List<ProductLine> lines = new ArrayList<>();
+        List<ReservedLine> lines = new ArrayList<>();
 
-        for (Map.Entry<UUID, Integer> entry : quantities.entrySet()) {
-            ProductEntity product = activeProducts.get(entry.getKey());
+        for (Map.Entry<String, Integer> entry : quantities.entrySet()) {
+            String[] key = entry.getKey().split("\\|", 2);
+            UUID productId = productIds.get(entry.getKey());
+            ProductVariantEntity variant = variants.findActiveForUpdate(productId, key[1])
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "The selected size is unavailable. Refresh the product and choose another size."));
+
             int quantity = entry.getValue();
-            BigDecimal lineTotal = product.getPrice().multiply(BigDecimal.valueOf(quantity));
+            if (variant.getAvailableQuantity() < quantity) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Only " + variant.getAvailableQuantity() + " units remain for size " + variant.getSize() + ".");
+            }
+
+            BigDecimal lineTotal = variant.getProduct().getPrice().multiply(BigDecimal.valueOf(quantity));
             subtotal = subtotal.add(lineTotal);
-            lines.add(new ProductLine(product, quantity, lineTotal));
+            lines.add(new ReservedLine(variant, quantity, lineTotal));
         }
 
-        BigDecimal shippingFee = subtotal.compareTo(FREE_SHIPPING_THRESHOLD) > 0
-            ? BigDecimal.ZERO
-            : STANDARD_SHIPPING_FEE;
+        BigDecimal shippingFee = subtotal.compareTo(FREE_SHIPPING_THRESHOLD) >= 0
+            ? BigDecimal.ZERO : STANDARD_SHIPPING_FEE;
         BigDecimal total = subtotal.add(shippingFee);
-
         String orderNumber = "FF-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase();
 
         CustomerOrderEntity order = new CustomerOrderEntity(
-            UUID.randomUUID(),
-            orderNumber,
-            customer,
-            request.phone().trim(),
-            request.addressLine1().trim(),
-            blankToNull(request.addressLine2()),
-            request.city().trim(),
-            request.state().trim(),
-            request.postalCode().trim().toUpperCase(),
-            request.country().trim(),
-            subtotal,
-            shippingFee,
-            total,
-            OrderStatus.AWAITING_PAYMENT,
-            Instant.now()
+            UUID.randomUUID(), orderNumber, customer, request.phone().trim(),
+            request.addressLine1().trim(), blankToNull(request.addressLine2()),
+            request.city().trim(), request.state().trim(),
+            request.postalCode().trim().toUpperCase(), request.country().trim(),
+            subtotal, shippingFee, total, OrderStatus.AWAITING_PAYMENT, Instant.now()
         );
 
-        for (ProductLine line : lines) {
-            ProductEntity product = line.product();
-            order.addItem(
-                product.getId(),
-                product.getName(),
-                product.getSlug(),
-                product.getColor(),
-                product.getPrice(),
-                line.quantity(),
-                line.lineTotal()
-            );
+        for (ReservedLine line : lines) {
+            line.variant().reserve(line.quantity());
+            order.addItem(line.variant(), line.quantity(), line.lineTotal());
         }
 
-        return OrderResponse.from(orders.save(order));
+        order = orders.save(order);
+        for (ReservedLine line : lines) {
+            movements.save(new InventoryMovementEntity(
+                line.variant(), order, null, "RESERVE", 0,
+                "Reserved " + line.quantity() + " unit(s) for order " + orderNumber
+            ));
+        }
+        return OrderResponse.from(order);
     }
 
     @Transactional(readOnly = true)
     public List<OrderResponse> listForCustomer(UUID customerId) {
         return orders.findAllByCustomer_IdOrderByCreatedAtDesc(customerId)
-            .stream()
-            .map(OrderResponse::from)
-            .toList();
+            .stream().map(OrderResponse::from).toList();
     }
 
     @Transactional(readOnly = true)
@@ -130,5 +123,5 @@ public class OrderService {
         return value == null || value.isBlank() ? null : value.trim();
     }
 
-    private record ProductLine(ProductEntity product, int quantity, BigDecimal lineTotal) {}
+    private record ReservedLine(ProductVariantEntity variant, int quantity, BigDecimal lineTotal) {}
 }
