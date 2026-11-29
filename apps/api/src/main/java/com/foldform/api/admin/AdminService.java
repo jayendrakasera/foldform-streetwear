@@ -200,7 +200,7 @@ public class AdminService {
             ProductVariantEntity variant = variants.findByIdForUpdate(item.getVariant().getId())
                 .orElseThrow(() -> new IllegalStateException("Order inventory variant is missing."));
             variant.release(item.getQuantity());
-            movements.save(new InventoryMovementEntity(variant, order, actor, "RELEASE", 0,
+            movements.save(new InventoryMovementEntity(variant, order, actor, "RELEASE", item.getQuantity(),
                 "Order cancelled: " + note));
         }
     }
