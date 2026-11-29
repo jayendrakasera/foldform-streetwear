@@ -4,7 +4,7 @@ spring:
   application:
     name: foldform-api
   datasource:
-    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/foldform}
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5433/foldform}
     username: ${SPRING_DATASOURCE_USERNAME:foldform}
     password: ${SPRING_DATASOURCE_PASSWORD:change-me}
   jpa:
@@ -19,6 +19,9 @@ spring:
 app:
   cors:
     allowed-origin: ${APP_CORS_ALLOWED_ORIGIN:http://localhost:5173}
+  jwt:
+    secret: ${APP_JWT_SECRET:local-dev-only-change-this-secret-key-32-bytes}
+    ttl-seconds: ${APP_JWT_TTL_SECONDS:3600}
 management:
   endpoints:
     web:
