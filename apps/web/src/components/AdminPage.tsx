@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import {
   Activity, ArrowDownRight, ArrowLeft, ArrowUpRight, Boxes, ClipboardList,
   LayoutDashboard, LogOut, Package, RefreshCw, ShieldCheck, ShoppingBag,
@@ -189,7 +189,7 @@ export default function AdminPage({ session, onLogout, onBackToStore }: AdminPag
   );
 }
 
-function StatCard({label,value,hint,icon,warning=false}:{label:string;value:number;hint:string;icon:React.ReactNode;warning?:boolean}) {
+function StatCard({label,value,hint,icon,warning=false}:{label:string;value:number;hint:string;icon:ReactNode;warning?:boolean}) {
   return <div className={warning ? "admin-stat-card warning" : "admin-stat-card"}><div><span>{label}</span>{icon}</div><strong>{value}</strong><small>{hint}</small></div>;
 }
 
