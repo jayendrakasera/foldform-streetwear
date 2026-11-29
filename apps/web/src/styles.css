@@ -129,3 +129,138 @@
 .orders-empty{min-height:40vh}
 @media(max-width:800px){.checkout-page,.orders-page{padding:25px 6% 70px}.checkout-layout{grid-template-columns:1fr;gap:36px;margin-top:30px}.checkout-summary-panel{position:static;order:-1;padding:20px}.checkout-form-panel h1,.orders-heading h1{font-size:58px}.orders-heading{margin:32px auto}.checkout-confirmation{margin:62px auto 30px}.checkout-order-card{padding:17px}}
 @media(max-width:600px){.delivery-grid{grid-template-columns:1fr}.checkout-confirm-actions{flex-direction:column}.checkout-confirm-actions .checkout-primary{width:100%}.checkout-card-top{align-items:flex-start}.orders-card{padding:17px}.orders-card-top{align-items:flex-start}.orders-status{font-size:7px}}
+
+/* Product size picker */
+.product-size-picker{display:inline-flex;align-items:center;gap:8px;margin-top:10px;color:#89857b;font-size:8px;letter-spacing:.13em;font-weight:700}
+.product-size-picker select{min-width:54px;height:25px;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:9px;padding:0 5px;cursor:pointer}
+.product-size-picker select:disabled{opacity:.5;cursor:not-allowed}
+.quick-add:disabled{opacity:.35;cursor:not-allowed}
+
+/* FOLD/FORM Admin Studio */
+.admin-shell{min-height:100vh;background:#f1efe8;color:#292922;display:grid;grid-template-columns:248px minmax(0,1fr);font-family:"DM Sans",sans-serif}
+.admin-sidebar{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;background:#252520;color:#f3f1eb;padding:28px 18px 18px;z-index:30}
+.admin-brand{display:flex;flex-direction:column;gap:6px;padding:4px 12px 36px}
+.admin-brand strong{font:800 22px/1 "Manrope",sans-serif;letter-spacing:-.09em}
+.admin-brand strong span{color:#b5a48d}
+.admin-brand small,.admin-sidebar-label{font-size:8px;letter-spacing:.18em;color:#98958b;font-weight:700}
+.admin-sidebar-label{padding:0 12px 12px}
+.admin-nav{display:grid;gap:5px}
+.admin-nav button,.admin-sidebar-bottom>button{width:100%;display:flex;align-items:center;gap:12px;padding:12px;border:0;background:transparent;color:#bab8ad;text-align:left;font-size:12px;cursor:pointer;transition:background .2s,color .2s}
+.admin-nav button:hover,.admin-sidebar-bottom>button:hover{background:rgba(255,255,255,.06);color:#fff}
+.admin-nav button.active{background:#3b3a33;color:#fff}
+.admin-nav button b{margin-left:auto;min-width:21px;height:20px;padding:0 5px;display:grid;place-items:center;background:#51483a;color:#e7d5b8;font-size:9px;border-radius:20px}
+.admin-nav button b.admin-nav-warning{background:#553a30;color:#f2b7a6}
+.admin-sidebar-bottom{margin-top:auto;border-top:1px solid rgba(255,255,255,.13);padding-top:17px}
+.admin-user-chip{display:flex;align-items:center;gap:10px;padding:9px 10px 15px}
+.admin-user-chip>span{width:33px;height:33px;border-radius:50%;background:#c7bca9;color:#292922;display:grid;place-items:center;font-weight:800}
+.admin-user-chip>div{display:flex;flex-direction:column;gap:4px;min-width:0}
+.admin-user-chip strong{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.admin-user-chip small{font-size:9px;color:#9d9a90}
+.admin-main{min-width:0}
+.admin-topbar{height:86px;padding:0 4.2%;display:flex;justify-content:space-between;align-items:center;background:#f7f5ef;border-bottom:1px solid rgba(40,40,35,.1)}
+.admin-topbar>div:first-child p{font-size:8px;letter-spacing:.16em;color:#928e84;font-weight:700;margin:0 0 5px}
+.admin-topbar h1{font:500 23px/1 "Manrope",sans-serif;letter-spacing:-.055em;margin:0}
+.admin-top-actions{display:flex;align-items:center;gap:20px}
+.admin-top-actions>span{display:flex;align-items:center;gap:7px;color:#8b877d;font-size:8px;letter-spacing:.13em;font-weight:700}
+.admin-top-actions button{display:flex;align-items:center;gap:8px;padding:10px 13px;border:1px solid rgba(40,40,35,.18);background:transparent;color:#37362f;font-size:8px;letter-spacing:.12em;font-weight:700;cursor:pointer}
+.admin-top-actions button:disabled{opacity:.5}
+.admin-content{padding:34px 4.2% 70px;max-width:1600px;margin:0 auto}
+.admin-welcome{display:flex;justify-content:space-between;align-items:end;margin:10px 0 32px}
+.admin-kicker{color:#918c82;font-size:8px;letter-spacing:.16em;font-weight:700;margin:0 0 10px}
+.admin-welcome h2,.admin-section-intro h2{font:500 clamp(38px,4.5vw,58px)/.97 "Manrope",sans-serif;letter-spacing:-.075em;margin:0}
+.admin-welcome h2 em,.admin-section-intro h2 em{font-family:Georgia,serif;font-weight:400}
+.admin-welcome>div:first-child>p:last-child{font:14px/1.55 Georgia,serif;color:#858076;margin:14px 0 0}
+.admin-date{font-size:9px;color:#969187;letter-spacing:.09em}
+.admin-stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+.admin-stat-card{min-height:142px;padding:19px 20px;background:#e6e2d9;border:1px solid rgba(40,40,35,.08);display:flex;flex-direction:column;align-items:flex-start}
+.admin-stat-card>div{width:100%;display:flex;justify-content:space-between;align-items:center;color:#817d73}
+.admin-stat-card>div span{font-size:8px;letter-spacing:.13em;font-weight:700}
+.admin-stat-card>strong{font:500 33px/1 "Manrope",sans-serif;letter-spacing:-.07em;margin-top:15px}
+.admin-stat-card>small{font-size:10px;color:#8c877c;margin-top:8px}
+.admin-stat-card.warning{background:#eee4d8}
+.admin-stat-card.warning>div,.admin-stat-card.warning>strong{color:#996c45}
+.admin-overview-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:14px;margin-top:15px}
+.admin-panel{background:#f8f6f0;border:1px solid rgba(40,40,35,.1);padding:22px}
+.admin-panel-heading{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:15px}
+.admin-panel-heading .admin-kicker{margin-bottom:7px}
+.admin-panel-heading h3{font:500 20px "Manrope",sans-serif;letter-spacing:-.045em;margin:0}
+.admin-panel-heading>button{display:flex;align-items:center;gap:5px;border:0;background:transparent;color:#77736a;font-size:8px;letter-spacing:.12em;font-weight:700;cursor:pointer}
+.admin-mini-order,.admin-low-row,.admin-movement-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 0;border-top:1px solid rgba(40,40,35,.09)}
+.admin-mini-order>div:first-child,.admin-mini-order>div:last-child,.admin-low-row>div,.admin-movement-row>div{display:flex;flex-direction:column;gap:6px}
+.admin-mini-order strong,.admin-low-row strong,.admin-movement-row strong{font-size:11px}
+.admin-mini-order small,.admin-low-row small,.admin-movement-row small{font-size:9px;color:#908b81}
+.admin-mini-order>div:last-child{align-items:flex-end}
+.admin-mini-order>div:last-child>b{font-size:10px}
+.admin-low-row>span{font-size:9px;letter-spacing:.1em;color:#a46c42;font-weight:700}
+.admin-stock-strip{margin-top:14px;padding:23px;background:#282823;color:#f3f1eb;display:grid;grid-template-columns:1fr 1.2fr;gap:10px 30px;align-items:center}
+.admin-stock-strip .admin-kicker{color:#aba69b}
+.admin-stock-strip h3{font:500 28px "Manrope",sans-serif;margin:0}
+.admin-stock-strip h3 small{font:10px "DM Sans",sans-serif;color:#aaa69c;letter-spacing:0}
+.admin-stock-strip>div:first-child>p:last-child{color:#aaa69c;font-size:10px;margin:7px 0 0}
+.admin-stock-progress{height:6px;background:#4b4a42;overflow:hidden}
+.admin-stock-progress span{display:block;height:100%;background:#b8aa91}
+.admin-stock-foot{grid-column:1/-1;display:flex;justify-content:space-between;color:#aaa69c;font-size:8px;letter-spacing:.12em}
+.admin-section-intro{display:flex;justify-content:space-between;align-items:end;margin:12px 0 30px}
+.admin-section-intro .admin-kicker{margin-bottom:10px}
+.admin-filter-count{color:#928d83;font-size:8px;letter-spacing:.14em;font-weight:700}
+.admin-table-wrap{overflow:auto;background:#f8f6f0;border:1px solid rgba(40,40,35,.1)}
+.admin-table{width:100%;border-collapse:collapse;min-width:820px;text-align:left}
+.admin-table th{padding:14px 14px;background:#e8e5dd;color:#878278;font-size:8px;letter-spacing:.14em;font-weight:700;white-space:nowrap}
+.admin-table td{padding:14px;border-top:1px solid rgba(40,40,35,.09);font-size:10px;vertical-align:middle}
+.admin-table td>strong,.admin-table td>small{display:block}
+.admin-table td>small{margin-top:5px;color:#908b81;font-size:9px}
+.admin-table tbody tr:hover{background:rgba(232,229,221,.32)}
+.admin-status-pill{display:inline-flex;align-items:center;max-width:150px;padding:6px 8px;background:#e9e6de;color:#69665e;font-size:7px;font-weight:700;letter-spacing:.08em;white-space:nowrap}
+.status-awaiting_payment,.status-pending{background:#efe6d8;color:#906b3e}
+.status-confirmed,.status-processing{background:#e3e8df;color:#53694c}
+.status-shipped{background:#e1e8e9;color:#527078}
+.status-delivered,.status-paid,.status-admin{background:#e0e9df;color:#4c6d4d}
+.status-cancelled,.status-failed{background:#eee0dc;color:#8b574e}
+.status-returned,.status-refunded{background:#e9e2ec;color:#75617e}
+.admin-row-action{display:flex;align-items:center;gap:5px;flex-wrap:wrap;min-width:135px}
+.admin-row-action select,.admin-stock-editor input,.admin-product-editor input{height:31px;min-width:0;border:1px solid rgba(40,40,35,.2);background:#fffdf8;padding:0 7px;color:#37362f;font-size:9px}
+.admin-row-action button,.admin-stock-editor button,.admin-product-editor>button{height:31px;padding:0 9px;border:0;background:#292922;color:#f3f1eb;font-size:8px;letter-spacing:.1em;font-weight:700;cursor:pointer}
+.admin-row-action button:disabled,.admin-stock-editor button:disabled,.admin-product-editor>button:disabled{opacity:.5;cursor:wait}
+.admin-inline-error{flex-basis:100%;color:#9b4d3e;font-size:9px}
+.admin-small-note{margin:14px 0;color:#938e84;font-size:10px;line-height:1.6}
+.admin-inventory-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:15px}
+.admin-inventory-summary>div{padding:16px;background:#e6e2d9;display:flex;flex-direction:column;gap:9px}
+.admin-inventory-summary>div span{font-size:8px;letter-spacing:.13em;font-weight:700;color:#8c877d}
+.admin-inventory-summary>div strong{font:500 26px "Manrope",sans-serif;letter-spacing:-.05em}
+.admin-inventory-summary>div.warning strong{color:#9b6c45}
+.admin-low-stock-row{background:#fbf5ed}
+.admin-stock-critical{color:#a2593e}
+.admin-stock-editor{display:grid;grid-template-columns:64px minmax(110px,1fr) auto;gap:5px;min-width:250px}
+.admin-movement-panel{margin-top:16px}
+.admin-movement-row>span{font-size:11px;font-weight:700}
+.admin-movement-row>span small{display:block;font-size:7px;font-weight:600;letter-spacing:.1em;margin-top:4px;text-align:right}
+.admin-movement-row .positive{color:#53744f}
+.admin-movement-row .negative{color:#a2593e}
+.admin-products-list{display:grid;gap:9px}
+.admin-product-editor{display:grid;grid-template-columns:minmax(160px,1.2fr) 120px 100px minmax(140px,1fr) auto;gap:13px;align-items:end;background:#f8f6f0;border:1px solid rgba(40,40,35,.1);padding:17px}
+.admin-product-editor h3{font:500 15px "Manrope",sans-serif;margin:0 0 6px}
+.admin-product-editor>div>small{color:#928d83;font-size:9px}
+.admin-product-editor>label{display:flex;flex-direction:column;gap:6px}
+.admin-product-editor>label>span{font-size:7px;letter-spacing:.13em;color:#908b81;font-weight:700}
+.admin-product-editor .admin-toggle{display:flex;flex-direction:row;align-items:center;gap:8px;font-size:8px;font-weight:700;color:#77736a}
+.admin-product-editor .admin-toggle input{width:15px;height:15px}
+.admin-product-editor>button{height:36px;padding:0 13px}
+.admin-activity-list{background:#f8f6f0;border:1px solid rgba(40,40,35,.1);padding:5px 22px}
+.admin-activity-row{display:flex;gap:13px;padding:17px 0;border-bottom:1px solid rgba(40,40,35,.09)}
+.admin-activity-row:last-child{border-bottom:0}
+.admin-activity-dot{width:8px;height:8px;flex:0 0 8px;margin-top:4px;border-radius:50%;background:#b1a38b}
+.admin-activity-row strong{font-size:10px;text-transform:uppercase;letter-spacing:.08em}
+.admin-activity-row p{font-size:11px;color:#77736a;margin:6px 0}
+.admin-activity-row small{font-size:9px;color:#99948a}
+.admin-empty,.admin-loading{padding:35px 20px;text-align:center;color:#989287;font:12px/1.6 Georgia,serif}
+.admin-alert{display:flex;align-items:center;gap:10px;margin:20px 4.2% 0;padding:12px 15px;font-size:11px}
+.admin-alert-error{background:#f1dfd9;color:#8d3829}
+.admin-alert-success{background:#e1e9df;color:#4e6b4a}
+.admin-muted{color:#a29d93}
+.admin-access-denied{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--paper);color:var(--ink);text-align:center;padding:30px}
+.admin-access-denied h1{font:500 42px "Manrope",sans-serif;letter-spacing:-.07em;margin:18px 0 8px}
+.admin-access-denied p{font:15px Georgia,serif;color:#77736a}
+.admin-access-denied button{margin-top:15px;padding:14px 18px;background:var(--ink);color:var(--paper);border:0;font-size:9px;letter-spacing:.13em;font-weight:700;cursor:pointer}
+@media(max-width:1100px){.admin-shell{grid-template-columns:210px minmax(0,1fr)}.admin-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-product-editor{grid-template-columns:1fr 110px 90px}.admin-product-note{grid-column:1/3}.admin-product-editor>button{grid-column:3;grid-row:2}}
+@media(max-width:760px){.admin-shell{display:block}.admin-sidebar{position:relative;height:auto;padding:15px 14px}.admin-brand{padding:3px 7px 15px}.admin-sidebar-label,.admin-sidebar-bottom{display:none}.admin-nav{display:flex;overflow-x:auto;gap:5px;padding-bottom:3px}.admin-nav button{width:auto;flex:0 0 auto;padding:10px;font-size:9px}.admin-nav button span{white-space:nowrap}.admin-nav button b{margin-left:0}.admin-topbar{height:72px;padding:0 5%}.admin-content{padding:25px 5% 55px}.admin-welcome{display:block}.admin-date{margin-top:18px}.admin-overview-grid{grid-template-columns:1fr}.admin-stock-strip{grid-template-columns:1fr}.admin-stock-foot{grid-column:1}.admin-section-intro{align-items:start;gap:12px}.admin-section-intro h2{font-size:42px}.admin-inventory-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-product-editor{grid-template-columns:1fr 1fr}.admin-product-note{grid-column:1/-1}.admin-product-editor>button{grid-column:1/-1;grid-row:auto}.admin-alert{margin:14px 5% 0}.admin-top-actions>span{display:none}}
+@media(max-width:420px){.admin-stat-grid{grid-template-columns:1fr 1fr;gap:8px}.admin-stat-card{min-height:122px;padding:14px}.admin-stat-card>strong{font-size:28px}.admin-top-actions button{font-size:7px;padding:8px}.admin-panel{padding:16px}}
