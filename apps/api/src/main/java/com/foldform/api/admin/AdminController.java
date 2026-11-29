@@ -37,7 +37,7 @@ public class AdminController {
     public OrderResponse updateOrderStatus(@AuthenticationPrincipal Jwt jwt,
         @PathVariable String orderNumber,
         @Valid @RequestBody AdminRequests.UpdateOrderStatusRequest request) {
-        return adminService.updateOrderStatus(actorId(jwt), orderNumber, request);
+        return adminService.updateOrderStatus(orderNumber, request, actorId(jwt));
     }
 
     @GetMapping("/inventory")
