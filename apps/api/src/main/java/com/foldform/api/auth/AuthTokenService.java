@@ -32,6 +32,7 @@ public class AuthTokenService {
             .subject(account.getId().toString())
             .claim("email", account.getEmail())
             .claim("name", account.getFullName())
+            .claim("role", account.getRole().name())
             .build();
 
         JwsHeader header = JwsHeader.with(MacAlgorithm.HS256).build();
