@@ -99,7 +99,7 @@ public class OrderService {
         order = orders.save(order);
         for (ReservedLine line : lines) {
             movements.save(new InventoryMovementEntity(
-                line.variant(), order, null, "RESERVE", 0,
+                line.variant(), order, null, "RESERVE", -line.quantity(),
                 "Reserved " + line.quantity() + " unit(s) for order " + orderNumber
             ));
         }
