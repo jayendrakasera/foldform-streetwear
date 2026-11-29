@@ -6,6 +6,7 @@ export interface CheckoutItem {
   productId: string;
   name: string;
   color: string;
+  size: string;
   image: string;
   price: number;
   quantity: number;
@@ -45,6 +46,7 @@ export interface CreatedOrder {
     productName: string;
     productSlug: string;
     color: string;
+    size: string;
     unitPrice: number;
     quantity: number;
     lineTotal: number;
@@ -87,7 +89,7 @@ export function createOrder(
   return request<CreatedOrder>("/api/v1/orders", session, {
     method: "POST",
     body: JSON.stringify({
-      items: items.map(item => ({ productId: item.productId, quantity: item.quantity })),
+      items: items.map(item => ({ productId: item.productId, size: item.size, quantity: item.quantity })),
       ...address,
       addressLine2: address.addressLine2.trim() || null,
     }),
