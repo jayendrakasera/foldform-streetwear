@@ -28,6 +28,7 @@ public final class OrderRequests {
 
     public record ItemRequest(
         @NotNull UUID productId,
+        @NotBlank @Size(max = 16) String size,
         @Min(1) @Max(10) int quantity
     ) {}
 }
