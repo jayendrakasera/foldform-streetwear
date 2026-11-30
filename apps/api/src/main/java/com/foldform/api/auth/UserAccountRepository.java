@@ -10,4 +10,6 @@ public interface UserAccountRepository extends JpaRepository<UserAccountEntity, 
     Optional<UserAccountEntity> findByEmail(String email);
     boolean existsByEmail(String email);
     List<UserAccountEntity> findTop100ByOrderByCreatedAtDesc();
+    List<UserAccountEntity> findTop100ByRoleOrderByCreatedAtDesc(UserRole role);
+    long countByRoleAndEnabledTrue(UserRole role);
 }
