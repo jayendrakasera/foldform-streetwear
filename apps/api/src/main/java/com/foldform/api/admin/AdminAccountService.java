@@ -123,7 +123,7 @@ public class AdminAccountService {
     }
 
     private void ensureAnotherActiveAdminRemains(UUID targetId) {
-        long remaining = accounts.countByRoleAndEnabledTrue(UserRole.ADMIN);
+        long remaining = accounts.findActiveByRoleForUpdate(UserRole.ADMIN).size();
         UserAccountEntity target = requireTargetAdmin(targetId);
         if (target.isEnabled() && remaining <= 1) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
