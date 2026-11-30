@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useState, type ReactNode, type FormEvent } from "react";
 import {
   Activity, ArrowUpRight, Boxes, ClipboardList,
   LayoutDashboard, LogOut, Package, RefreshCw, ShieldCheck, ShoppingBag,
@@ -216,7 +216,7 @@ function AdminAccountsPanel({
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState("");
 
-  async function create(event:React.FormEvent<HTMLFormElement>) {
+  async function create(event:FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setBusy(true);setError("");
     try {
