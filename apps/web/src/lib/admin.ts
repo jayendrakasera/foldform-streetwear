@@ -129,3 +129,47 @@ export function updateAdminProduct(session: AuthSession, productId: string, pric
     body: JSON.stringify({ price, active, note }),
   });
 }
+
+export interface AdminAccount {
+  id: string;
+  fullName: string;
+  email: string;
+  role: string;
+  enabled: boolean;
+  createdAt: string;
+}
+
+export const getAdminAccounts = (session: AuthSession) =>
+  adminRequest<AdminAccount[]>("/admins", session);
+
+export function createAdminAccount(session: AuthSession, fullName: string, email: string, password: string) {
+  return adminRequest<AdminAccount>("/admins", session, {
+    method: "POST",
+    body: JSON.stringify({ fullName, email, password }),
+  });
+}
+
+export function updateAdminProfile(session: AuthSession, id: string, fullName: string, email: string) {
+  return adminRequest<AdminAccount>(`/admins/${id}`, session, {
+    method: "PATCH",
+    body: JSON.stringify({ fullName, email }),
+  });
+}
+
+export function changeAdminPassword(session: AuthSession, id: string, newPassword: string) {
+  return adminRequest<void>(`/admins/${id}/password`, session, {
+    method: "PATCH",
+    body: JSON.stringify({ newPassword }),
+  });
+}
+
+export function setAdminEnabled(session: AuthSession, id: string, enabled: boolean) {
+  return adminRequest<AdminAccount>(`/admins/${id}/enabled`, session, {
+    method: "PATCH",
+    body: JSON.stringify({ enabled }),
+  });
+}
+
+export function removeAdminAccount(session: AuthSession, id: string) {
+  return adminRequest<AdminAccount>(`/admins/${id}`, session, { method: "DELETE" });
+}
