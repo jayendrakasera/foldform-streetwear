@@ -29,6 +29,9 @@ public class UserAccountEntity {
     @Column(nullable = false, length = 20)
     private UserRole role;
 
+    @Column(nullable = false)
+    private boolean enabled = true;
+
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
@@ -40,7 +43,21 @@ public class UserAccountEntity {
         this.email = email;
         this.passwordHash = passwordHash;
         this.role = role;
+        this.enabled = true;
         this.createdAt = createdAt;
+    }
+
+    public void updateAdminProfile(String fullName, String email) {
+        this.fullName = fullName;
+        this.email = email;
+    }
+
+    public void updatePasswordHash(String passwordHash) {
+        this.passwordHash = passwordHash;
+    }
+
+    public void setEnabled(boolean enabled) {
+        this.enabled = enabled;
     }
 
     public UUID getId() { return id; }
@@ -48,5 +65,6 @@ public class UserAccountEntity {
     public String getEmail() { return email; }
     public String getPasswordHash() { return passwordHash; }
     public UserRole getRole() { return role; }
+    public boolean isEnabled() { return enabled; }
     public Instant getCreatedAt() { return createdAt; }
 }
