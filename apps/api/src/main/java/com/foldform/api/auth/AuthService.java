@@ -29,13 +29,10 @@ public class AuthService {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "An account with this email already exists.");
         }
 
+        // Public registration must never accept or assign an administrator role.
         UserAccountEntity account = new UserAccountEntity(
-            UUID.randomUUID(),
-            request.fullName().trim(),
-            email,
-            passwordEncoder.encode(request.password()),
-            UserRole.CUSTOMER,
-            Instant.now()
+            UUID.randomUUID(), request.fullName().trim(), email,
+            passwordEncoder.encode(request.password()), UserRole.CUSTOMER, Instant.now()
         );
         account = accounts.save(account);
         return AuthResponse.from(tokens.issue(account), tokens.getTtlSeconds(), account);
@@ -45,6 +42,7 @@ public class AuthService {
     public AuthResponse login(AuthRequests.LoginRequest request) {
         String email = normalizeEmail(request.email());
         UserAccountEntity account = accounts.findByEmail(email)
+            .filter(UserAccountEntity::isEnabled)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid email or password."));
 
         if (!passwordEncoder.matches(request.password(), account.getPasswordHash())) {
@@ -57,7 +55,8 @@ public class AuthService {
     @Transactional(readOnly = true)
     public AuthResponse.UserSummary getCurrentUser(UUID id) {
         UserAccountEntity account = accounts.findById(id)
-            .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Account not found."));
+            .filter(UserAccountEntity::isEnabled)
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Account is disabled or unavailable."));
         return AuthResponse.UserSummary.from(account);
     }
 
