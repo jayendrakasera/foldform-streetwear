@@ -49,7 +49,8 @@ public class AdminService {
     }
 
     @Transactional(readOnly = true)
-    public Dashboard dashboard() {
+    public Dashboard dashboard(UUID actorId) {
+        requireAdmin(actorId);
         long stockOnHand = variants.findAllByActiveTrueOrderByProduct_NameAscSizeAsc()
             .stream().mapToLong(ProductVariantEntity::getQuantityOnHand).sum();
         long stockReserved = variants.findAllByActiveTrueOrderByProduct_NameAscSizeAsc()
@@ -74,7 +75,8 @@ public class AdminService {
     }
 
     @Transactional(readOnly = true)
-    public List<OrderResponse> listOrders() {
+    public List<OrderResponse> listOrders(UUID actorId) {
+        requireAdmin(actorId);
         return orders.findAllByOrderByCreatedAtDesc().stream().map(OrderResponse::from).toList();
     }
 
@@ -109,7 +111,8 @@ public class AdminService {
     }
 
     @Transactional(readOnly = true)
-    public List<InventoryRow> listInventory() {
+    public List<InventoryRow> listInventory(UUID actorId) {
+        requireAdmin(actorId);
         return variants.findAllByActiveTrueOrderByProduct_NameAscSizeAsc().stream()
             .map(variant -> new InventoryRow(
                 variant.getId(), variant.getProduct().getId(), variant.getProduct().getName(),
@@ -142,7 +145,8 @@ public class AdminService {
     }
 
     @Transactional(readOnly = true)
-    public List<ProductRow> listProducts() {
+    public List<ProductRow> listProducts(UUID actorId) {
+        requireAdmin(actorId);
         return products.findAllByOrderByCreatedAtDesc().stream()
             .map(product -> new ProductRow(product.getId(), product.getSlug(), product.getName(),
                 product.getCategory(), product.getPrice(), product.getColor(), product.getImageUrl(),
@@ -171,7 +175,8 @@ public class AdminService {
     }
 
     @Transactional(readOnly = true)
-    public List<CustomerRow> listCustomers() {
+    public List<CustomerRow> listCustomers(UUID actorId) {
+        requireAdmin(actorId);
         return customers.findTop100ByOrderByCreatedAtDesc().stream()
             .map(customer -> new CustomerRow(customer.getId(), customer.getFullName(),
                 customer.getEmail(), customer.getRole().name(), customer.getCreatedAt()))
@@ -179,7 +184,8 @@ public class AdminService {
     }
 
     @Transactional(readOnly = true)
-    public List<ActivityRow> listActivity() {
+    public List<ActivityRow> listActivity(UUID actorId) {
+        requireAdmin(actorId);
         return activity.findTop100ByOrderByCreatedAtDesc().stream()
             .map(item -> new ActivityRow(item.getId(), item.getActorName(), item.getAction(),
                 item.getTargetType(), item.getTargetId(), item.getDetails(), item.getCreatedAt()))
@@ -187,7 +193,8 @@ public class AdminService {
     }
 
     @Transactional(readOnly = true)
-    public List<MovementRow> listMovements() {
+    public List<MovementRow> listMovements(UUID actorId) {
+        requireAdmin(actorId);
         return movements.findTop100ByOrderByCreatedAtDesc().stream()
             .map(item -> new MovementRow(item.getId(), item.getVariant().getSku(),
                 item.getVariant().getProduct().getName(), item.getVariant().getSize(),
@@ -228,7 +235,7 @@ public class AdminService {
     private UserAccountEntity requireAdmin(UUID actorId) {
         UserAccountEntity actor = customers.findById(actorId)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Admin account not found."));
-        if (actor.getRole() != com.foldform.api.auth.UserRole.ADMIN) {
+        if (actor.getRole() != com.foldform.api.auth.UserRole.ADMIN || !actor.isEnabled()) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Administrator privileges are required.");
         }
         return actor;
