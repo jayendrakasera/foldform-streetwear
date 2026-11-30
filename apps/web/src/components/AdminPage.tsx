@@ -2,26 +2,27 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react
 import {
   Activity, ArrowUpRight, Boxes, ClipboardList,
   LayoutDashboard, LogOut, Package, RefreshCw, ShieldCheck, ShoppingBag,
-  Users, AlertTriangle, Check
+  Users, AlertTriangle, Check, UserCog, KeyRound, UserPlus
 } from "lucide-react";
 import type { AuthSession } from "../lib/auth";
 import { formatPrice } from "../data/products";
 import {
-  adjustAdminStock, getAdminActivity, getAdminCustomers, getAdminDashboard,
-  getAdminInventory, getAdminOrders, getAdminProducts, getInventoryMovements,
-  updateAdminOrderStatus, updateAdminProduct,
-  type AdminActivity, type AdminCustomer, type AdminDashboard, type AdminProduct,
+  adjustAdminStock, changeAdminPassword, createAdminAccount, getAdminAccounts, getAdminActivity, getAdminCustomers, getAdminDashboard,
+  getAdminInventory, getAdminOrders, getAdminProducts, getInventoryMovements, removeAdminAccount,
+  setAdminEnabled, updateAdminOrderStatus, updateAdminProduct, updateAdminProfile,
+  type AdminAccount, type AdminActivity, type AdminCustomer, type AdminDashboard, type AdminProduct,
   type InventoryMovement, type InventoryRow
 } from "../lib/admin";
 import type { CreatedOrder } from "../lib/orders";
 
-type Tab = "overview" | "orders" | "inventory" | "products" | "customers" | "activity";
+type Tab = "overview" | "orders" | "inventory" | "products" | "customers" | "admins" | "activity";
 const tabs: Array<{ id: Tab; label: string; icon: typeof LayoutDashboard }> = [
   { id: "overview", label: "Overview", icon: LayoutDashboard },
   { id: "orders", label: "Orders", icon: ClipboardList },
   { id: "inventory", label: "Inventory", icon: Boxes },
   { id: "products", label: "Products", icon: Package },
   { id: "customers", label: "Customers", icon: Users },
+  { id: "admins", label: "Administrators", icon: UserCog },
   { id: "activity", label: "Activity log", icon: Activity },
 ];
 
@@ -47,6 +48,7 @@ export default function AdminPage({ session, onLogout, onBackToStore }: AdminPag
   const [orders, setOrders] = useState<CreatedOrder[]>([]);
   const [inventory, setInventory] = useState<InventoryRow[]>([]);
   const [customers, setCustomers] = useState<AdminCustomer[]>([]);
+  const [admins, setAdmins] = useState<AdminAccount[]>([]);
   const [products, setProducts] = useState<AdminProduct[]>([]);
   const [activity, setActivity] = useState<AdminActivity[]>([]);
   const [movements, setMovements] = useState<InventoryMovement[]>([]);
@@ -58,13 +60,13 @@ export default function AdminPage({ session, onLogout, onBackToStore }: AdminPag
     setLoading(true);
     setError("");
     try {
-      const [d, o, i, c, p, a, m] = await Promise.all([
+      const [d, o, i, c, p, a, m, adminList] = await Promise.all([
         getAdminDashboard(session), getAdminOrders(session), getAdminInventory(session),
         getAdminCustomers(session), getAdminProducts(session), getAdminActivity(session),
-        getInventoryMovements(session),
+        getInventoryMovements(session), getAdminAccounts(session),
       ]);
       setDashboard(d); setOrders(o); setInventory(i); setCustomers(c);
-      setProducts(p); setActivity(a); setMovements(m);
+      setProducts(p); setActivity(a); setMovements(m); setAdmins(adminList);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unable to load the admin dashboard.");
     } finally {
@@ -172,6 +174,16 @@ export default function AdminPage({ session, onLogout, onBackToStore }: AdminPag
               <p className="admin-small-note">Product deletion is disabled to preserve order history. Deactivate products that should no longer appear in the storefront.</p>
             </section>}
 
+            {tab === "admins" && <section className="admin-content">
+              <div className="admin-section-intro"><div><p className="admin-kicker">ACCESS CONTROL / PRIVATE ACCOUNTS</p><h2>Who can manage<br/><em>the store.</em></h2></div><div className="admin-filter-count">{admins.filter(admin => admin.enabled).length} ACTIVE ADMINS</div></div>
+              <AdminAccountsPanel
+                session={session}
+                accounts={admins}
+                onChanged={async () => { await refresh(); }}
+                onNotice={setNotice}
+              />
+            </section>}
+
             {tab === "customers" && <section className="admin-content">
               <div className="admin-section-intro"><div><p className="admin-kicker">CUSTOMER DIRECTORY</p><h2>People behind<br/><em>the orders.</em></h2></div><div className="admin-filter-count">LATEST {customers.length}</div></div>
               <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>CUSTOMER</th><th>EMAIL</th><th>ROLE</th><th>JOINED</th></tr></thead><tbody>{customers.map(customer => <tr key={customer.id}><td>{customer.fullName}</td><td>{customer.email}</td><td><StatusPill status={customer.role}/></td><td>{new Date(customer.createdAt).toLocaleDateString("en-IN")}</td></tr>)}</tbody></table>{customers.length === 0 && <EmptyState text="No customer accounts yet."/>}</div>
@@ -187,6 +199,128 @@ export default function AdminPage({ session, onLogout, onBackToStore }: AdminPag
       </main>
     </div>
   );
+}
+
+
+function AdminAccountsPanel({
+  session, accounts, onChanged, onNotice
+}:{
+  session:AuthSession;
+  accounts:AdminAccount[];
+  onChanged:()=>Promise<void>;
+  onNotice:(message:string)=>void;
+}) {
+  const [fullName,setFullName]=useState("");
+  const [email,setEmail]=useState("");
+  const [password,setPassword]=useState("");
+  const [busy,setBusy]=useState(false);
+  const [error,setError]=useState("");
+
+  async function create(event:React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setBusy(true);setError("");
+    try {
+      await createAdminAccount(session,fullName,email,password);
+      setFullName("");setEmail("");setPassword("");
+      onNotice("Administrator account created. Share its credentials privately.");
+      await onChanged();
+    } catch(err) {
+      setError(err instanceof Error?err.message:"Could not create administrator account.");
+    } finally { setBusy(false); }
+  }
+
+  return <div className="admin-admins-layout">
+    <section className="admin-panel admin-create-admin">
+      <div className="admin-panel-heading"><div><p className="admin-kicker">ADD A TRUSTED OPERATOR</p><h3>Create administrator</h3></div><UserPlus size={19}/></div>
+      <p className="admin-admins-explainer">There is no public admin registration. Only an active administrator can create another admin account here.</p>
+      <form className="admin-create-form" onSubmit={event=>void create(event)}>
+        <label><span>FULL NAME</span><input value={fullName} onChange={event=>setFullName(event.target.value)} minLength={2} maxLength={100} placeholder="Administrator name" required/></label>
+        <label><span>EMAIL ADDRESS</span><input value={email} onChange={event=>setEmail(event.target.value)} type="email" maxLength={254} placeholder="admin@example.com" required/></label>
+        <label><span>TEMPORARY PASSWORD · MIN. 12 CHARACTERS</span><input value={password} onChange={event=>setPassword(event.target.value)} type="password" minLength={12} maxLength={72} autoComplete="new-password" placeholder="Create a strong password" required/></label>
+        {error&&<p className="admin-inline-error">{error}</p>}
+        <button type="submit" disabled={busy}>{busy?"CREATING…":"CREATE ADMINISTRATOR"} <UserPlus size={15}/></button>
+      </form>
+      <p className="admin-small-note">Passwords are BCrypt-hashed and never returned to this interface. New admins should sign in and use a unique password. Actions are recorded in the activity log.</p>
+    </section>
+    <section className="admin-admin-list">
+      <div className="admin-panel-heading"><div><p className="admin-kicker">ACCESS DIRECTORY</p><h3>Administrator accounts</h3></div><span className="admin-filter-count">{accounts.length} TOTAL</span></div>
+      {accounts.map(account=><AdminAccountRow key={account.id} account={account} session={session} onChanged={onChanged} onNotice={onNotice}/>)}
+      {accounts.length===0&&<EmptyState text="No administrator accounts were returned."/>}
+    </section>
+    <div className="admin-admin-security-note"><ShieldCheck size={17}/><span>Account changes require an active admin token and are checked against the database. You cannot deactivate your own account or remove the last active administrator.</span></div>
+  </div>;
+}
+
+function AdminAccountRow({
+  account,session,onChanged,onNotice
+}:{
+  account:AdminAccount;
+  session:AuthSession;
+  onChanged:()=>Promise<void>;
+  onNotice:(message:string)=>void;
+}) {
+  const [fullName,setFullName]=useState(account.fullName);
+  const [email,setEmail]=useState(account.email);
+  const [newPassword,setNewPassword]=useState("");
+  const [busy,setBusy]=useState(false);
+  const [error,setError]=useState("");
+  const isSelf=account.id===session.user.id;
+
+  useEffect(()=>{setFullName(account.fullName);setEmail(account.email);},[account.fullName,account.email]);
+
+  async function run(action:()=>Promise<unknown>,success:string) {
+    setBusy(true);setError("");
+    try { await action(); onNotice(success); await onChanged(); }
+    catch(err){setError(err instanceof Error?err.message:"Administrator update failed.");}
+    finally{setBusy(false);}
+  }
+
+  async function saveProfile(event:React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    await run(()=>updateAdminProfile(session,account.id,fullName,email),
+      `Updated administrator profile for ${email}.`);
+  }
+
+  async function resetPassword(event:React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if(newPassword.length<12){setError("Password must contain at least 12 characters.");return;}
+    await run(()=>changeAdminPassword(session,account.id,newPassword),
+      `Password reset for ${account.email}. The new password is not displayed or stored in the activity log.`);
+    setNewPassword("");
+  }
+
+  async function toggleEnabled() {
+    await run(()=>setAdminEnabled(session,account.id,!account.enabled),
+      `${account.email} ${account.enabled?"deactivated":"reactivated"}.`);
+  }
+
+  async function remove() {
+    if(!window.confirm(`Remove admin access for ${account.email}? This disables sign-in but preserves historical records.`)) return;
+    await run(()=>removeAdminAccount(session,account.id),`Admin access removed for ${account.email}.`);
+  }
+
+  return <article className={account.enabled?"admin-account-card":"admin-account-card is-disabled"}>
+    <div className="admin-account-top">
+      <div><strong>{account.fullName}</strong><small>{account.email}</small></div>
+      <div className="admin-account-badges"><StatusPill status="ADMIN"/><span className={account.enabled?"admin-account-enabled":"admin-account-disabled"}>{account.enabled?"ACTIVE":"DISABLED"}</span>{isSelf&&<span className="admin-self-label">YOU</span>}</div>
+    </div>
+    <div className="admin-account-created">ADDED {new Date(account.createdAt).toLocaleDateString("en-IN")}</div>
+    <form className="admin-account-profile" onSubmit={event=>void saveProfile(event)}>
+      <label><span>NAME</span><input value={fullName} onChange={event=>setFullName(event.target.value)} minLength={2} maxLength={100} required/></label>
+      <label><span>EMAIL</span><input value={email} type="email" onChange={event=>setEmail(event.target.value)} maxLength={254} required/></label>
+      <button type="submit" disabled={busy}>SAVE PROFILE</button>
+    </form>
+    <form className="admin-account-password" onSubmit={event=>void resetPassword(event)}>
+      <label><span>RESET PASSWORD · MIN. 12 CHARACTERS</span><input value={newPassword} type="password" onChange={event=>setNewPassword(event.target.value)} minLength={12} maxLength={72} autoComplete="new-password" placeholder="Enter a new password"/></label>
+      <button type="submit" disabled={busy||newPassword.length<12}><KeyRound size={14}/> RESET</button>
+    </form>
+    <div className="admin-account-actions">
+      <button type="button" onClick={()=>void toggleEnabled()} disabled={busy||isSelf}>{account.enabled?"DEACTIVATE ACCESS":"REACTIVATE ACCESS"}</button>
+      <button type="button" className="admin-danger-action" onClick={()=>void remove()} disabled={busy||isSelf||!account.enabled}>REMOVE ADMIN</button>
+      {isSelf&&<small>Your active account cannot be deactivated or removed from this session.</small>}
+    </div>
+    {error&&<p className="admin-inline-error">{error}</p>}
+  </article>;
 }
 
 function StatCard({label,value,hint,icon,warning=false}:{label:string;value:number;hint:string;icon:ReactNode;warning?:boolean}) {
