@@ -279,3 +279,42 @@
 .admin-detail-total strong{font-size:10px;color:var(--ink)}
 .admin-detail-total.grand{padding-top:12px;border-top:1px solid rgba(40,40,35,.18);color:var(--ink);font-weight:700}
 @media(max-width:760px){.admin-order-detail{grid-template-columns:1fr;padding:17px}}
+
+/* Administrator account management */
+.admin-admins-layout{display:grid;grid-template-columns:minmax(270px,.78fr) minmax(0,1.22fr);gap:18px;align-items:start}
+.admin-create-admin{position:sticky;top:22px}
+.admin-admins-explainer{font:13px/1.6 Georgia,serif;color:#7d786e;margin:0 0 20px}
+.admin-create-form{display:grid;gap:13px}
+.admin-create-form label,.admin-account-profile label,.admin-account-password label{display:flex;flex-direction:column;gap:7px}
+.admin-create-form label>span,.admin-account-profile label>span,.admin-account-password label>span{font-size:7px;letter-spacing:.14em;color:#8d887e;font-weight:700}
+.admin-create-form input,.admin-account-profile input,.admin-account-password input{height:38px;min-width:0;padding:0 11px;border:1px solid rgba(40,40,35,.18);background:#fffdf8;color:#292922;font-size:11px;outline:none}
+.admin-create-form input:focus,.admin-account-profile input:focus,.admin-account-password input:focus{border-color:#8c806d}
+.admin-create-form>button{height:42px;display:flex;justify-content:center;align-items:center;gap:10px;border:0;background:#292922;color:#f3f1eb;font-size:8px;letter-spacing:.12em;font-weight:700;cursor:pointer}
+.admin-create-form>button:disabled{opacity:.5;cursor:wait}
+.admin-admin-list{min-width:0}
+.admin-admin-list>.admin-panel-heading{padding:3px 1px 10px}
+.admin-account-card{padding:18px;margin-bottom:10px;background:#f8f6f0;border:1px solid rgba(40,40,35,.12)}
+.admin-account-card.is-disabled{background:#eeece6;opacity:.82}
+.admin-account-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.admin-account-top>div:first-child{display:flex;flex-direction:column;gap:5px;min-width:0}
+.admin-account-top>div:first-child strong{font:500 15px "Manrope",sans-serif;letter-spacing:-.03em}
+.admin-account-top>div:first-child small{font-size:9px;color:#89857b;overflow-wrap:anywhere}
+.admin-account-badges{display:flex;justify-content:flex-end;align-items:center;gap:5px;flex-wrap:wrap}
+.admin-account-enabled,.admin-account-disabled,.admin-self-label{padding:6px 7px;font-size:7px;letter-spacing:.1em;font-weight:700}
+.admin-account-enabled{background:#e0e9df;color:#4c6d4d}
+.admin-account-disabled{background:#eee0dc;color:#8b574e}
+.admin-self-label{background:#e8e5dd;color:#746e62}
+.admin-account-created{margin:10px 0 14px;color:#969186;font-size:7px;letter-spacing:.12em}
+.admin-account-profile{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px;align-items:end}
+.admin-account-profile button,.admin-account-password button{height:38px;padding:0 11px;background:#292922;color:#f3f1eb;border:0;font-size:7px;letter-spacing:.1em;font-weight:700;white-space:nowrap;cursor:pointer}
+.admin-account-password{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end;margin-top:12px;padding-top:13px;border-top:1px solid rgba(40,40,35,.1)}
+.admin-account-password button{display:flex;align-items:center;gap:6px}
+.admin-account-profile button:disabled,.admin-account-password button:disabled,.admin-account-actions button:disabled{opacity:.45;cursor:not-allowed}
+.admin-account-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px}
+.admin-account-actions button{min-height:31px;padding:0 10px;background:transparent;border:1px solid rgba(40,40,35,.18);color:#68645b;font-size:7px;letter-spacing:.1em;font-weight:700;cursor:pointer}
+.admin-account-actions .admin-danger-action{border-color:#c9a79d;color:#925446}
+.admin-account-actions>small{flex-basis:100%;font-size:8px;color:#928d83}
+.admin-admin-security-note{grid-column:1/-1;display:flex;align-items:flex-start;gap:11px;padding:15px 17px;background:#e9e6de;color:#6f6a60;font-size:10px;line-height:1.6}
+.admin-admin-security-note svg{flex:0 0 auto;color:#77705f}
+@media(max-width:1100px){.admin-admins-layout{grid-template-columns:1fr}.admin-create-admin{position:static}.admin-admin-security-note{grid-column:1}}
+@media(max-width:640px){.admin-account-top{display:block}.admin-account-badges{justify-content:flex-start;margin-top:10px}.admin-account-profile{grid-template-columns:1fr 1fr}.admin-account-profile button{grid-column:1/-1}.admin-account-password{grid-template-columns:1fr}.admin-account-password button{justify-content:center}}
