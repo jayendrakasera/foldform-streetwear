@@ -99,29 +99,32 @@ The private admin workspace is available at `http://localhost:5173/admin`.
 
 ### First administrator setup
 
-1. Apply Flyway V4 to your local development database. This adds customer roles, size-level product variants, starter demo stock, inventory movements and admin activity records. It also maps existing order lines to each product's default demo size.
+1. Pull the latest code, then let Flyway apply V4 and V5 to your local development database. V4 adds customer roles, size-level product variants, starter demo stock, inventory movements and admin activity records; it reconciles existing orders to stock. V5 adds the database-backed account enable/disable flag.
 2. In IntelliJ, open **Run → Edit Configurations → FoldformApiApplication → Environment variables**.
 3. Add `APP_ADMIN_EMAIL` with an email address that is not already registered as a CUSTOMER.
 4. Add `APP_ADMIN_PASSWORD` with a new password of at least 12 characters.
-5. Start the backend. The startup bootstrap creates that administrator account once, using BCrypt. It never promotes a customer account. If the email already belongs to a CUSTOMER, startup stops with an explanatory error; choose a separate admin email.
-6. The first administrator can then create additional admins from **Admin → Administrators**. That area supports profile/email updates, password resets, reactivation and access removal. There is no public admin signup endpoint or page.
-7. Removed admins are deactivated (not physically deleted) so historical records stay intact. Disabled admins cannot sign in or call admin APIs. You cannot disable your own account or the last active administrator.
-6. Open `http://localhost:5173/admin`, sign in using that administrator email/password, then open the Admin link.
+5. Start the backend. The startup bootstrap creates that first administrator account using BCrypt. It never promotes a customer account. If the email already belongs to a CUSTOMER, startup stops with an explanatory error; choose a separate admin email.
+6. Open `http://localhost:5173/admin` and sign in using that administrator email and password.
 
-Keep these credentials in IntelliJ's local Run Configuration or your deployment provider's secret manager. Do not commit real credentials to GitHub or place them in frontend `VITE_` variables. Existing sessions should sign out and sign in again after the role-claim update.
+The Administrators section lets an active admin create additional admins, update their name/email, reset their password, reactivate disabled accounts, and remove admin access. There is no public admin signup endpoint or page.
+
+Removed admins are deactivated rather than physically deleted, preserving historical records. Disabled admins cannot sign in and are rejected by admin APIs even if they still have an unexpired token. You cannot deactivate your own account or remove the last active administrator. Passwords are never returned to the UI or written to the activity log.
+
+Keep the bootstrap credentials in IntelliJ's local Run Configuration or your deployment provider's secret manager. Do not commit real credentials to GitHub or place them in frontend `VITE_` variables. After role changes, sign out and sign in again to obtain a fresh token.
 
 ### Admin features
 
 - Dashboard: order counts, customers, products, inventory totals and low-stock SKUs.
-- Orders: view all orders and move them through allowed fulfillment statuses.
+- Orders: view all orders and move them through allowed fulfilment statuses.
 - Inventory: manage on-hand quantities per product size/SKU, with reserved and available stock displayed.
 - Products: update price and storefront visibility; product deletion is intentionally disabled to protect order history.
 - Customers: view the latest customer accounts.
+- Administrators: create, edit, reset passwords, reactivate and revoke administrator access.
 - Activity: review admin changes and inventory movement records.
 
 Stock is reserved transactionally when an order is created. Cancelling an eligible order releases its reservation. Marking an order delivered deducts the reserved quantity from physical stock. Recording a return restocks the returned quantity. The low-stock indicator is based on available stock (on-hand minus reserved), with five units or fewer flagged.
 
-Order status and payment status are separate. This project does not yet integrate a payment gateway or verify payment automatically; orders remain `PENDING` for payment until a later verified payment integration is added. Administrators must not treat an order as paid merely because its fulfillment status changes.
+Order status and payment status are separate. This project does not yet integrate a payment gateway or verify payment automatically; orders remain `PENDING` for payment until a later verified payment integration is added. Administrators must not treat an order as paid merely because its fulfilment status changes.
 
 ## Current implementation status
 
@@ -130,8 +133,8 @@ Order status and payment status are separate. This project does not yet integrat
 - Curated product grid, category filters, size selectors and a browser-persisted bag.
 - Spring Boot product and customer authentication APIs with BCrypt/JWT.
 - Order creation, delivery-address snapshots, order history and pending-payment status.
-- Role-protected admin workspace with orders, product visibility/pricing, size-level inventory, low-stock alerts, stock ledger and activity history.
-- Flyway migrations V1–V4 for products, customer accounts, orders, roles, variants and inventory.
+- Role-protected admin workspace with orders, product visibility/pricing, size-level inventory, low-stock alerts, administrator account management, stock ledger and activity history.
+- Flyway migrations V1–V5 for products, customer accounts, orders, admin roles, variants, inventory and account enablement.
 
 ## Roadmap
 
