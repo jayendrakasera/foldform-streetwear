@@ -104,6 +104,8 @@ The private admin workspace is available at `http://localhost:5173/admin`.
 3. Add `APP_ADMIN_EMAIL` with an email address that is not already registered as a CUSTOMER.
 4. Add `APP_ADMIN_PASSWORD` with a new password of at least 12 characters.
 5. Start the backend. The startup bootstrap creates that administrator account once, using BCrypt. It never promotes a customer account. If the email already belongs to a CUSTOMER, startup stops with an explanatory error; choose a separate admin email.
+6. The first administrator can then create additional admins from **Admin → Administrators**. That area supports profile/email updates, password resets, reactivation and access removal. There is no public admin signup endpoint or page.
+7. Removed admins are deactivated (not physically deleted) so historical records stay intact. Disabled admins cannot sign in or call admin APIs. You cannot disable your own account or the last active administrator.
 6. Open `http://localhost:5173/admin`, sign in using that administrator email/password, then open the Admin link.
 
 Keep these credentials in IntelliJ's local Run Configuration or your deployment provider's secret manager. Do not commit real credentials to GitHub or place them in frontend `VITE_` variables. Existing sessions should sign out and sign in again after the role-claim update.
