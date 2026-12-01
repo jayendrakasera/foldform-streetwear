@@ -36,7 +36,7 @@ Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0): https
 
 Changes for FOLD/FORM: integrated into a Three.js / React Three Fiber scene, automatically fitted to the scene bounds, and rotated with page scroll.
 
-See `apps/web/public/models/README.md` for download and local setup instructions. The GLB/GLTF binary is kept local and excluded from Git until its actual package structure and size are checked.
+See `apps/web/public/models/README.md` for download and local setup instructions. The extracted `.gltf`, `scene.bin`, and referenced texture files must be committed to Git for the deployed Vercel site to load the 3D model. Do not commit the original download ZIP. Keep the Sketchfab CC BY 4.0 attribution in the site and repository.
 
 ## Monorepo
 
@@ -125,6 +125,97 @@ Keep the bootstrap credentials in IntelliJ's local Run Configuration or your dep
 Stock is reserved transactionally when an order is created. Cancelling an eligible order releases its reservation. Marking an order delivered deducts the reserved quantity from physical stock. Recording a return restocks the returned quantity. The low-stock indicator is based on available stock (on-hand minus reserved), with five units or fewer flagged.
 
 Order status and payment status are separate. This project does not yet integrate a payment gateway or verify payment automatically; orders remain `PENDING` for payment until a later verified payment integration is added. Administrators must not treat an order as paid merely because its fulfilment status changes.
+
+## Production deployment
+
+The repository is prepared for a split deployment:
+
+- **Vercel** serves the React/Vite storefront and admin UI.
+- **Render** runs the Java 21 Spring Boot API using `apps/api/Dockerfile`.
+- **Neon** provides the production PostgreSQL database.
+
+No production service, database migration, or external deployment has been run by these repository configuration commits.
+
+### 1. Publish the 3D model assets
+
+The storefront loads `/models/navy-jacket-portrait.gltf`. Before deploying, commit the extracted model package (not the ZIP) from your local checkout:
+
+- `apps/web/public/models/navy-jacket-portrait.gltf`
+- `apps/web/public/models/scene.bin`
+- All four files in `apps/web/public/models/textures/`
+
+Check `git status --short` and the file sizes before committing. Keep the Sketchfab model attribution and CC BY 4.0 licence information in this README and the site footer.
+
+### 2. Deploy the API on Render
+
+Create a **Web Service** from this GitHub repository and configure:
+
+| Setting | Value |
+|---|---|
+| Runtime / Language | Docker |
+| Root Directory | Leave blank (repository root) |
+| Dockerfile Path | `apps/api/Dockerfile` |
+| Docker build context | Repository root |
+| Health Check Path | `/actuator/health` |
+| Branch | `main` |
+
+Add these environment variables in the Render service dashboard. Never commit their real values:
+
+| Key | Value |
+|---|---|
+| `SPRING_DATASOURCE_URL` | `jdbc:postgresql://<NEON_DIRECT_HOST>:5432/foldform?sslmode=require` |
+| `SPRING_DATASOURCE_USERNAME` | Neon database role |
+| `SPRING_DATASOURCE_PASSWORD` | Newly rotated Neon password |
+| `APP_JWT_SECRET` | New random secret, at least 32 bytes |
+| `APP_JWT_TTL_SECONDS` | `3600` |
+| `APP_ADMIN_EMAIL` | Initial production admin email, not already registered as a customer |
+| `APP_ADMIN_PASSWORD` | New private password, at least 12 characters |
+| `APP_CORS_ALLOWED_ORIGIN` | Exact production Vercel origin, e.g. `https://<project>.vercel.app` |
+
+Render supplies `PORT`; the Spring Boot application reads it automatically. Use the direct Neon hostname (without the `-pooler` segment) for the Flyway startup migration connection. Retrieve the actual host, database role and database name from Neon; do not copy the example hostname literally.
+
+The exposed Neon password and previously shared JWT secret must be rotated before production use. Generate a fresh JWT secret and use a different production admin password. Store secrets only in Render's Environment settings.
+
+**Production database warning:** on the first successful API startup, Flyway will automatically attempt to apply pending migrations V1–V5 to the configured Neon database. V1 seeds four sample products and V4 creates 18 demo size variants as well as inventory/admin tables. Verify that the selected Neon database is the intended production database and has no conflicting application schema/data before the first startup. Do not point Render at the local Docker database.
+
+### 3. Deploy the storefront on Vercel
+
+Import `jayendrakasera/foldform-streetwear` in Vercel and use:
+
+| Setting | Value |
+|---|---|
+| Root Directory | Repository root (`.` / default) |
+| Framework Preset | Vite |
+| Install Command | `npm ci` |
+| Build Command | `npm run build` |
+| Output Directory | `apps/web/dist` |
+| Production Branch | `main` |
+
+The root `vercel.json` already contains these build settings and an SPA rewrite so direct navigation to `/admin`, `/orders`, and `/checkout` returns the app.
+
+Add the Vercel build environment variable:
+
+| Key | Value |
+|---|---|
+| `VITE_API_URL` | Render API origin, e.g. `https://<service>.onrender.com` |
+
+Vite variables are embedded into the frontend at build time. Add the correct API URL before deploying/redeploying. Never put database credentials, JWT secrets or admin passwords in any `VITE_` variable.
+
+After Vercel assigns the production domain, set `APP_CORS_ALLOWED_ORIGIN` in Render to that exact origin and redeploy the API.
+
+### 4. Production smoke tests
+
+After both services are live, test:
+
+1. `https://<render-service>.onrender.com/actuator/health` returns `UP`.
+2. The storefront loads and the 3D model is visible (check the browser Network panel for the GLTF, binary and texture requests).
+3. Product catalogue loads from the API.
+4. Customer signup/login works.
+5. Admin login works and a CUSTOMER account receives no admin access.
+6. Checkout creates an order and reserves the selected variant stock.
+7. Admin order, inventory and audit screens load.
+
+The current checkout is **not a live payment flow**: orders use pending payment status and no payment gateway is connected. Keep the hosted site clearly labelled as a portfolio/demo until a payment provider, webhook verification, order confirmation and fulfilment policies are implemented.
 
 ## Current implementation status
 
