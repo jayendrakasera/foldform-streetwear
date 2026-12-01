@@ -15,14 +15,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - name: Install storefront dependencies
-        working-directory: apps/web
-        run: npm install
+          cache: npm
+      - name: Install monorepo dependencies
+        run: npm ci
       - name: Build storefront
-        working-directory: apps/web
         run: npm run build
   api:
-    name: Spring Boot test
+    name: Spring Boot test and Docker image build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -33,3 +32,5 @@ jobs:
           cache: maven
       - name: Test API
         run: mvn -B -f apps/api/pom.xml test
+      - name: Build production API Docker image
+        run: docker build -f apps/api/Dockerfile -t foldform-api:ci .
