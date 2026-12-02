@@ -1,5 +1,5 @@
 import { Component, Suspense, useMemo, useRef, type MutableRefObject, type ReactNode } from "react";
-import { Html, useGLTF } from "@react-three/drei";
+import { Html, useGLTF, useProgress } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 
@@ -7,10 +7,49 @@ const MODEL_URL = "/models/navy-jacket-portrait.gltf";
 const TARGET_MODEL_HEIGHT = 2.15;
 
 function ModelLoading() {
+  const { progress } = useProgress();
+  const percent = Math.round(progress);
+
   return (
     <Html center>
-      <div style={{ color: "#77736a", fontFamily: "DM Sans, sans-serif", fontSize: "10px", letterSpacing: ".18em", whiteSpace: "nowrap" }}>
-        LOADING THE LOOK
+      <div
+        role="status"
+        aria-live="polite"
+        style={{
+          width: "min(180px, 38vw)",
+          color: "#77736a",
+          fontFamily: "DM Sans, sans-serif",
+          fontSize: "10px",
+          letterSpacing: ".16em",
+          textAlign: "center",
+        }}
+      >
+        <div style={{ whiteSpace: "nowrap" }}>LOADING THE LOOK</div>
+        <div
+          role="progressbar"
+          aria-label="Loading 3D outfit"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={percent}
+          style={{
+            height: "2px",
+            marginTop: "12px",
+            background: "rgba(119, 115, 106, .18)",
+            overflow: "hidden",
+          }}
+        >
+          <div
+            style={{
+              width: `${percent}%`,
+              height: "100%",
+              background: "#77736a",
+              transition: "width 180ms ease-out",
+            }}
+          />
+        </div>
+        <div style={{ marginTop: "8px", fontSize: "9px", letterSpacing: ".12em" }}>
+          {percent}%
+        </div>
       </div>
     </Html>
   );
