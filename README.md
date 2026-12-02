@@ -2,9 +2,24 @@
 
 An original, minimal streetwear e-commerce experience with an editorial storefront and a scroll-driven 3D male fashion model.
 
+## Live demo
+
+- **Frontend — Vercel:** [https://foldform-streetwear-web.vercel.app/](https://foldform-streetwear-web.vercel.app/)
+- **Backend API — Render:** [https://foldform-streetwear.onrender.com/](https://foldform-streetwear.onrender.com/)
+- **API health check:** [https://foldform-streetwear.onrender.com/actuator/health](https://foldform-streetwear.onrender.com/actuator/health)
+
+FOLD/FORM is a portfolio/demo project, not a live retail store. The current checkout does not process real payments.
+
 ## Brand and project contact
 
-**Brand:** FOLD/FORM by Jayendra  \n**Creator:** Jayendra Kasera  \n**Email:** jayendrakasera05@gmail.com  \n**WhatsApp:** https://wa.me/919407182240\n\nFOLD/FORM is a concept e-commerce portfolio project demonstrating editorial web design, interactive 3D and full-stack commerce foundations. It is not a live retail store.\n\n## Product direction
+**Brand:** FOLD/FORM by Jayendra  
+**Creator:** Jayendra Kasera  
+**Email:** jayendrakasera05@gmail.com  
+**WhatsApp:** https://wa.me/919407182240
+
+FOLD/FORM is a concept e-commerce portfolio project demonstrating editorial web design, interactive 3D and full-stack commerce foundations. It is not a live retail store.
+
+## Product direction
 
 FOLD/FORM is a fictional fashion label created and presented by Jayendra Kasera as a portfolio project. The experience takes inspiration from modern fashion retail and editorial lookbooks without copying a brand identity, website assets or source code.
 
@@ -26,7 +41,12 @@ The listing indicates:
 - 301.4k triangles and 150.7k vertices
 - AI-generated model
 
-The asset is relatively dense. After downloading, inspect its package and test it locally. If performance is poor, optimize a copy for web (reduce geometry and compress textures) while retaining the original download unchanged.
+The original download is relatively dense. A web-optimized copy is now included at `apps/web/public/models/navy-jacket-portrait-optimized.glb`.
+
+- Original source asset: approximately **29.29 MB**.
+- Optimized GLB: approximately **1.96 MB** (about **93.3% smaller**).
+- Optimization: Meshopt geometry compression, WebP texture compression and geometry quantization.
+- The optimized model is loaded by the storefront; the original GLTF package is retained in the repository as a source/fallback asset.
 
 ### Attribution
 
@@ -36,7 +56,7 @@ Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0): https
 
 Changes for FOLD/FORM: integrated into a Three.js / React Three Fiber scene, automatically fitted to the scene bounds, and rotated with page scroll.
 
-See `apps/web/public/models/README.md` for download and local setup instructions. The extracted `.gltf`, `scene.bin`, and referenced texture files must be committed to Git for the deployed Vercel site to load the 3D model. Do not commit the original download ZIP. Keep the Sketchfab CC BY 4.0 attribution in the site and repository.
+See `apps/web/public/models/README.md` for download and local setup instructions. The production storefront currently loads `/models/navy-jacket-portrait-optimized.glb`; keep this optimized GLB committed to Git so Vercel can serve it. The original `.gltf`, `scene.bin` and texture files are retained as source assets. Do not commit the original download ZIP. Keep the Sketchfab CC BY 4.0 attribution in the site and repository.
 
 ## Monorepo
 
@@ -134,15 +154,20 @@ The repository is prepared for a split deployment:
 - **Render** runs the Java 21 Spring Boot API using `apps/api/Dockerfile`.
 - **Neon** provides the production PostgreSQL database.
 
-No production service, database migration, or external deployment has been run by these repository configuration commits.
+The project has live deployments:
+
+- Storefront: [https://foldform-streetwear-web.vercel.app/](https://foldform-streetwear-web.vercel.app/)
+- Spring Boot API: [https://foldform-streetwear.onrender.com/](https://foldform-streetwear.onrender.com/)
+
+Use the API health endpoint at `/actuator/health` when checking backend availability.
 
 ### 1. Publish the 3D model assets
 
-The storefront loads `/models/navy-jacket-portrait.gltf`. Before deploying, commit the extracted model package (not the ZIP) from your local checkout:
+The storefront loads the optimized model at `/models/navy-jacket-portrait-optimized.glb`. This file is already part of the repository:
 
-- `apps/web/public/models/navy-jacket-portrait.gltf`
-- `apps/web/public/models/scene.bin`
-- All four files in `apps/web/public/models/textures/`
+- `apps/web/public/models/navy-jacket-portrait-optimized.glb` (approximately 1.96 MB)
+
+The original extracted `.gltf`, `scene.bin` and texture files are retained in the repository as source assets. Keep the optimized GLB committed so the deployed Vercel site can load it.
 
 Check `git status --short` and the file sizes before committing. Keep the Sketchfab model attribution and CC BY 4.0 licence information in this README and the site footer.
 
@@ -205,22 +230,24 @@ After Vercel assigns the production domain, set `APP_CORS_ALLOWED_ORIGIN` in Ren
 
 ### 4. Production smoke tests
 
-After both services are live, test:
+With the live deployments, verify:
 
-1. `https://<render-service>.onrender.com/actuator/health` returns `UP`.
-2. The storefront loads and the 3D model is visible (check the browser Network panel for the GLTF, binary and texture requests).
-3. Product catalogue loads from the API.
-4. Customer signup/login works.
-5. Admin login works and a CUSTOMER account receives no admin access.
-6. Checkout creates an order and reserves the selected variant stock.
-7. Admin order, inventory and audit screens load.
+1. [The Render API health endpoint](https://foldform-streetwear.onrender.com/actuator/health) returns `UP`.
+2. [The Vercel storefront](https://foldform-streetwear-web.vercel.app/) loads successfully.
+3. [The optimized GLB asset](https://foldform-streetwear-web.vercel.app/models/navy-jacket-portrait-optimized.glb) is served successfully (HTTP 200).
+4. The 3D model is visible and rotates with page scroll. Check browser Network and Console panels for model-loading errors.
+5. The product catalogue loads from the API.
+6. Customer signup/login works.
+7. Admin login works and a CUSTOMER account receives no admin access.
+8. Checkout creates an order and reserves the selected variant stock.
+9. Admin order, inventory and audit screens load.
 
 The current checkout is **not a live payment flow**: orders use pending payment status and no payment gateway is connected. Keep the hosted site clearly labelled as a portfolio/demo until a payment provider, webhook verification, order confirmation and fulfilment policies are implemented.
 
 ## Current implementation status
 
 - Responsive editorial storefront shell.
-- GLB/GLTF 3D model loader with automatic fitting and scroll-driven 360° rotation.
+- Optimized GLB 3D model loader with automatic fitting, a percentage loading indicator and scroll-driven 360° rotation.
 - Curated product grid, category filters, size selectors and a browser-persisted bag.
 - Spring Boot product and customer authentication APIs with BCrypt/JWT.
 - Order creation, delivery-address snapshots, order history and pending-payment status.
@@ -229,7 +256,7 @@ The current checkout is **not a live payment flow**: orders use pending payment 
 
 ## Roadmap
 
-1. Inspect and optimize the selected 3D character for browser performance.
+1. ~~Inspect and optimize the selected 3D character for browser performance.~~ **Completed:** optimized GLB reduced from approximately 29.29 MB to 1.96 MB.
 2. Product catalogue, product details, sizes, colours and inventory.
 3. JWT authentication, customer accounts and persisted carts.
 4. Order creation, checkout and verified payment gateway integration.
