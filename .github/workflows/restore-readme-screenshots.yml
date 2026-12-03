@@ -19,7 +19,7 @@ jobs:
         with:
           ref: main
 
-      - name: Restore optimized JPEG files and remove temporary inputs
+      - name: Restore optimized WebP files and remove temporary inputs
         shell: bash
         run: |
           python3 - <<'PY'
@@ -27,7 +27,7 @@ jobs:
           from pathlib import Path
 
           incoming = Path("docs/screenshots/.incoming")
-          for source in sorted(incoming.glob("*.jpg.b64")):
+          for source in sorted(incoming.glob("*.webp.b64")):
               target = Path("docs/screenshots") / source.name.removesuffix(".b64")
               target.write_bytes(base64.b64decode(source.read_text().strip(), validate=True))
               source.unlink()
@@ -42,6 +42,6 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A docs/screenshots .github/workflows/restore-readme-screenshots.yml
+          git add -A docs/screenshots .github/workflows/restore-readme-screenshots.yml README.md
           git commit -m "Replace README screenshots with high-quality originals"
           git push origin HEAD:main
