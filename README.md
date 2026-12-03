@@ -246,13 +246,13 @@ The current checkout is **not a live payment flow**: orders use pending payment 
 These screenshots show the FOLD/FORM storefront, its 3D mannequin experience, product catalogue, and editorial approach.
 
 ### Homepage
-![FOLD/FORM homepage hero](docs/screenshots/homepage-hero.jpg)
+![FOLD/FORM homepage hero](docs/screenshots/homepage-hero.webp)
 
 ### 3D mannequin experience
-![FOLD/FORM 3D mannequin experience](docs/screenshots/3d-mannequin.jpg)
+![FOLD/FORM 3D mannequin experience](docs/screenshots/3d-mannequin.webp)
 
 ### Product catalogue
-![FOLD/FORM product catalogue](docs/screenshots/product-catalogue.jpg)
+![FOLD/FORM product catalogue](docs/screenshots/product-catalogue.webp)
 
 ### Editorial approach
-![FOLD/FORM editorial approach section](docs/screenshots/editorial-approach.jpg)
+![FOLD/FORM editorial approach section](docs/screenshots/editorial-approach.webp)
