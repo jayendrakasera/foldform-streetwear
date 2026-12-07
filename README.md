@@ -241,6 +241,23 @@ The current checkout is **not a live payment flow**: orders use pending payment 
 5. Admin product, stock and order management.
 6. Accessibility, automated tests, performance and deployment.
 
+## License
+
+Original FOLD/FORM source code authored by Jayendra Kasera is released under the
+[MIT License](LICENSE).
+
+The MIT License does **not** relicense third-party materials used by the
+project. The Sketchfab 3D model, Unsplash photography, Google Fonts, and
+third-party software dependencies remain under their own respective terms.
+The repository's product name, branding, and third-party rights depicted in
+photographs are not granted by the MIT License.
+
+See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for asset sources,
+attributions, license links, and modification notes. In particular, the
+"Navy Jacket Portrait" 3D model is under CC BY 4.0 and requires attribution
+and disclosure of changes. DM Sans and Manrope are under the SIL Open Font
+License 1.1; the website requests them from Google Fonts at runtime.
+
 ## Website screenshots
 
 These screenshots show the FOLD/FORM storefront, its 3D mannequin experience, product catalogue, and editorial approach.
